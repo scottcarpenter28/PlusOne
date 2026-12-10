@@ -160,7 +160,7 @@ app.add_middleware(
 - `backend/Dockerfile`
 - `backend/docker-compose.yml`
 
-### Step 5 — Postgres container + Alembic migrations
+### Step 5 — Postgres container + Alembic migrations ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -171,9 +171,9 @@ app.add_middleware(
 | Add to Makefile | `make migrate-up`, `make migrate-down`, `make migrate-init` calling the scripts via `docker compose exec backend ...` |
 
 **Files created:**
-- Root `docker-compose.yml`
-- `backend/scripts/migrate.sh`
-- Update root `Makefile` with migration targets
+- Root `docker-compose.yml` — three services: `postgres` (pg 16, healthcheck, named volume), `backend` (depends on postgres), `frontend` (depends on backend)
+- `backend/scripts/migrate.sh` (executable) — `upgrade-head`, `downgrade-one`, and `init` actions
+- Updated root `Makefile` with `migrate-up`, `migrate-down`, `migrate-init` targets
 
 ---
 

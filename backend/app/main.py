@@ -1,0 +1,31 @@
+"""FastAPI application factory with CORS middleware."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import settings
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Fitness Tracker API",
+        docs_url="/docs",
+        redoc_url="/redoc",
+    )
+
+    # CORS middleware
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.FRONTEND_URL],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # Mount routers (currently empty; added in later milestones)
+    # from . import routers  # noqa: F401
+
+    return app
+
+
+app = create_app()
