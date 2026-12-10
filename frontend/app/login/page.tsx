@@ -91,11 +91,11 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Link to home */}
+        {/* Link to register */}
         <p className="text-center text-sm text-fourth">
           Don&apos;t have an account?{" "}
-          <a href="/" className="font-medium text-primary hover:underline">
-            Go home
+          <a href="/register" className="font-medium text-primary hover:underline">
+            Create one
           </a>
         </p>
       </div>

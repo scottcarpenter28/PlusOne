@@ -132,10 +132,11 @@ export default function ProfileCreatePage() {
           </button>
         </form>
 
-        {/* Link to home */}
+        {/* Link to register */}
         <p className="text-center text-sm text-fourth">
-          <a href="/" className="font-medium text-primary hover:underline">
-            Go home
+          Need an account?{" "}
+          <a href="/register" className="font-medium text-primary hover:underline">
+            Create one
           </a>
         </p>
       </div>

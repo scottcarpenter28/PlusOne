@@ -9,12 +9,20 @@ export default function Home() {
           Track your exercises, monitor your progress over time, and crush
           your fitness goals. Sign in to get started.
         </p>
-        <a
-          href="/login"
-          className="inline-block rounded-full bg-secondary px-8 py-3 text-base font-medium text-primary hover:bg-fourth transition-colors"
-        >
-          Get Started
-        </a>
+        <div className="flex justify-center gap-4">
+          <a
+            href="/login"
+            className="inline-block rounded-full bg-secondary px-8 py-3 text-base font-medium text-primary hover:bg-fourth transition-colors"
+          >
+            Sign in
+          </a>
+          <a
+            href="/register"
+            className="inline-block rounded-full border border-fourth/50 px-8 py-3 text-base font-medium text-primary hover:border-primary transition-colors"
+          >
+            Create an account
+          </a>
+        </div>
       </div>
     </div>
   );

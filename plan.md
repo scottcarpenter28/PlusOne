@@ -210,8 +210,9 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 | Style | Navy background (`--secondary`), centered form card, light input fields using `--primary` border |
 
 **Files created:**
-- `frontend/app/login/page.tsx` ✅
-- `frontend/lib/auth.ts` ✅ — fetch wrapper with JWT header, token management, auth state hook
+- `frontend/app/login/page.tsx`
+- `frontend/lib/auth.ts` — fetch wrapper with JWT header, token management, auth state hook
+- `frontend/app/register/page.tsx` — account creation page with email + password confirmation
 
 ### Step 9 — Profile creation for new users ✅ COMPLETED
 
@@ -240,6 +241,13 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 - `frontend/app/(protected)/placeholder/page.tsx` ✅
 - `frontend/app/(protected)/layout.tsx` ✅: client-side auth guard (checks sessionStorage for token, redirects to /login)
 - `frontend/lib/auth.ts` ✅: added `register()` function to useAuth hook + `fetchProfile()` helper for checking profile existence
+
+### Step 10a — Account creation page (added) ✅ COMPLETED
+
+| Item | Details |
+|------|---------|
+| Create page | `/frontend/app/register/page.tsx` — form with email, password, confirm-password fields. Validates that passwords match and are ≥6 chars. Calls `POST /api/auth/register`, then redirects to `/placeholder`. |
+| Landing page updated | `/frontend/app/page.tsx` — now has both "Sign in" and "Create an account" CTA buttons side by side. |
 
 ---
 
