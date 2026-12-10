@@ -1,4 +1,4 @@
-.PHONY: frontend-start frontend-stop backend-start backend-stop migrate-up migrate-down migrate-init
+.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all migrate-up migrate-down migrate-init
 
 frontend-start:
 	docker compose -f frontend/docker-compose.yml up -d
@@ -11,6 +11,12 @@ backend-start:
 
 backend-stop:
 	docker compose -f backend/docker-compose.yml down
+
+start-all:
+	docker compose up -d
+
+stop-all:
+	docker compose down
 
 migrate-up:
 	bash backend/scripts/migrate.sh upgrade-head
