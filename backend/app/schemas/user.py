@@ -34,3 +34,11 @@ class ProfileRead(BaseModel):
     user_id: UUID
     weight_unit: str
     distance_unit: str
+
+
+# Schema returned by register (includes user + indicates profile status)
+class RegisterResponse(BaseModel):
+    """Payload returned after a successful registration."""
+
+    user: UserRead
+    profile_created: bool = False

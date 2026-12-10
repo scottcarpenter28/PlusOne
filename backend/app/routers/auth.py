@@ -5,7 +5,13 @@ from sqlalchemy.orm import Session
 
 from ..crud import create_record, get_by_id
 from ..deps import get_current_user, get_db
-from ..schemas.user import ProfileRead, ProfileUpdate, UserCreate, UserRead
+from ..schemas.user import (
+    ProfileRead,
+    ProfileUpdate,
+    RegisterResponse,
+    UserCreate,
+    UserRead,
+)
 from ..security import (
     create_access_token,
     decode_access_token,
@@ -18,7 +24,7 @@ from ..models.user import User, UserProfile
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-@router.post("/register", response_model=UserRead)
+@router.post("/register", response_model=RegisterResponse)
 def register(body: UserCreate, db: Session = Depends(get_db)):
     """Register a new user and create a default UserProfile."""
     existing = db.query(User).filter(User.email == body.email).first()
@@ -44,7 +50,7 @@ def register(body: UserCreate, db: Session = Depends(get_db)):
         distance_unit="MI",
     )
 
-    return user
+    return RegisterResponse(user=UserRead.model_validate(user), profile_created=True)
 
 
 @router.post("/login")

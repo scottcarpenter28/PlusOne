@@ -23,8 +23,9 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // Redirect to placeholder (Step 9 will replace this later)
-      router.push("/placeholder");
+      // After login, check whether the user has a profile yet
+      const hasProfile = await checkProfileExists();
+      router.push(hasProfile ? "/placeholder" : "/profile/create");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
@@ -86,7 +87,7 @@ export default function LoginPage() {
             disabled={submitting || authLoading}
             className="w-full rounded-full bg-primary px-8 py-3 text-base font-medium text-secondary hover:bg-fourth transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? "Signing in…" : "Sign in"}
+            {submitting ? "Processing…" : "Sign in"}
           </button>
         </form>
 
@@ -100,4 +101,17 @@ export default function LoginPage() {
       </div>
     </div>
   );
+}
+
+/** Check whether the authenticated user already has a profile saved. */
+async function checkProfileExists(): Promise<boolean> {
+  const token = sessionStorage.getItem("fitness-tracker-token");
+  if (!token) return false;
+
+  const res = await fetch("/api/user/profile", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  // 200 means a profile row exists; 401/403 means session is bad
+  return res.status === 200;
 }

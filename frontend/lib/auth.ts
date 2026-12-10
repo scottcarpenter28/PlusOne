@@ -78,32 +78,56 @@ export function useAuth() {
     setLoading(false);
   }, []);
 
-  /** Log in and persist the user profile. */
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await fetch(`${API_URL}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
+  /** Log in and persist the user profile. Returns true if a profile was already created during register. */
+  const login = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
 
-    if (!res.ok) {
-      throw new Error("Login failed");
-    }
+      if (!res.ok) {
+        throw new Error("Login failed");
+      }
 
-    const data = (await res.json()) as { access_token: string };
-    storeToken(data.access_token);
+      const data = (await res.json()) as { access_token: string };
+      storeToken(data.access_token);
 
-    // Fetch and cache the user profile
-    const userRes = await fetchAuthenticated("/api/auth/me");
-    if (!userRes.ok) {
-      clearToken();
-      throw new Error("Could not fetch user profile after login");
-    }
+      // Fetch and cache the user profile
+      const userRes = await fetchAuthenticated("/api/auth/me");
+      if (!userRes.ok) {
+        clearToken();
+        throw new Error("Could not fetch user profile after login");
+      }
 
-    const userData = (await userRes.json()) as UserPayload;
-    sessionStorage.setItem(USER_KEY, JSON.stringify(userData));
-    setUser(userData);
-  }, []);
+      const userData = (await userRes.json()) as UserPayload;
+      sessionStorage.setItem(USER_KEY, JSON.stringify(userData));
+      setUser(userData);
+      return false; // existing user — no profile_created flag
+    },
+    [],
+  );
+
+  /** Register a new user. Returns true if the default profile was auto-created (always true). */
+  const register = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || "Registration failed");
+      }
+
+      const data = (await res.json()) as { user: UserPayload; profile_created: boolean };
+      return data.profile_created; // true when register auto-created the profile
+    },
+    [],
+  );
 
   /** Log out and clear persisted state. */
   const logout = useCallback(() => {
@@ -111,5 +135,23 @@ export function useAuth() {
     setUser(null);
   }, []);
 
-  return { user, login, logout, loading };
+  return { user, login, register, logout, loading };
 }
+
+/**
+ * Fetch the authenticated user's profile.
+ * Call from the client after login to check whether a profile exists.
+ */
+export async function fetchProfile(): Promise<{
+  weight_unit: string;
+  distance_unit: string;
+} | null> {
+  const token = getAccessToken();
+  if (!token) return null;
+
+  const res = await fetchAuthenticated("/api/user/profile");
+  if (!res.ok) return null;
+
+  return res.json() as Promise<{ weight_unit: string; distance_unit: string }>;
+}
+

@@ -24,8 +24,10 @@ def create_app() -> FastAPI:
 
     # Mount routers
     from .routers.auth import router as auth_router  # noqa: F401
-
     app.include_router(auth_router)
+
+    from .routers.user import router as user_router  # noqa: F401
+    app.include_router(user_router)
 
     return app
 

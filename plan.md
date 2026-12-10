@@ -213,32 +213,33 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 - `frontend/app/login/page.tsx` ✅
 - `frontend/lib/auth.ts` ✅ — fetch wrapper with JWT header, token management, auth state hook
 
-### Step 9 — Profile creation for new users
+### Step 9 — Profile creation for new users ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
-| Logic check | After registration (Step 7), check if user has a UserProfile row. If not, route to `/profile/create` page |
+| Logic check | After login, the frontend calls `GET /api/user/profile` to see if a profile exists. If not, routes to `/profile/create`. On register, a default profile (LB/Mi) is created automatically. |
 | Create page | `/frontend/app/profile/create/page.tsx` |
-| Form fields | Weight unit selector (LB / KG radio or dropdown), Distance unit selector (MI / KM) |
-| On submit | POST to `/api/user/profile` → save, then redirect home |
-| Backend endpoint | `POST /api/user/profile` — create/update UserProfile with current user's preferences |
+| Form fields | Weight unit selector (LB / KG radio), Distance unit selector (MI / KM radio) |
+| On submit | POST to `/api/user/profile` → save, then redirect to `/placeholder` |
+| Backend endpoint | `POST /api/user/profile` — create/update UserProfile with current user's preferences. **Requires auth.** |
 
 **Files created:**
-- `frontend/app/profile/create/page.tsx`
-- `backend/app/routers/user.py`: `POST /api/user/profile` endpoint
-- `backend/app/schemas/user.py`: add profile update schema
+- `frontend/app/profile/create/page.tsx` ✅
+- `backend/app/routers/user.py` ✅: `GET /api/user/profile` + `POST /api/user/profile` endpoints
+- `backend/app/schemas/user.py` ✅: added `RegisterResponse` schema with `profile_created` flag
 
-### Step 10 — Shared layout + WIP page post-login
+### Step 10 — Shared layout + WIP page post-login ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
-| Protect routes | Wrap authenticated pages in a shared layout that checks for valid JWT → redirect to `/login` if invalid |
-| Create WIP page | `/frontend/app/placeholder/page.tsx` — show "Dashboard coming soon" with the app's color palette |
-| Redirect target | After login or profile creation, redirect to `/placeholder` |
+| Protect routes | Next.js route group `(protected)` with a shared layout that checks for valid JWT in sessionStorage → redirects to `/login` if invalid |
+| Create WIP page | `frontend/app/(protected)/placeholder/page.tsx` — show "Dashboard coming soon" with the app's color palette |
+| Redirect target | After login or profile creation, redirect to `/placeholder`. Login page calls `GET /api/user/profile` after authenticating; if no profile exists → routes to `/profile/create` instead. |
 
 **Files created:**
-- `frontend/app/placeholder/page.tsx`
-- `frontend/app/providers.tsx` or a middleware/route guard for auth checking
+- `frontend/app/(protected)/placeholder/page.tsx` ✅
+- `frontend/app/(protected)/layout.tsx` ✅: client-side auth guard (checks sessionStorage for token, redirects to /login)
+- `frontend/lib/auth.ts` ✅: added `register()` function to useAuth hook + `fetchProfile()` helper for checking profile existence
 
 ---
 
