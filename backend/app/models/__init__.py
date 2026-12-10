@@ -17,3 +17,7 @@ metadata.naming_convention = {
     "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
     "pk": "pk_%(table_name)s",
 }
+
+# Import models so Alembic's autogenerate can detect them.
+# Each model class must be imported at least once for inspect_base to find its __table__.
+from app.models.user import User, UserProfile  # noqa: F401, E402

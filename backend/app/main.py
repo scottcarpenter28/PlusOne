@@ -22,8 +22,10 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Mount routers (currently empty; added in later milestones)
-    # from . import routers  # noqa: F401
+    # Mount routers
+    from .routers.auth import router as auth_router  # noqa: F401
+
+    app.include_router(auth_router)
 
     return app
 

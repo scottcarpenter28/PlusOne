@@ -173,7 +173,7 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 
 ## Milestone B: Users & Auth
 
-### Step 6 — User table + unit preferences in DB
+### Step 6 — User table + unit preferences in DB ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -183,11 +183,11 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 | Create migration | Run `make migrate-init` then commit the generated migration |
 
 **Files created:**
-- `backend/app/models/user.py`
-- `backend/app/schemas/user.py`: request/response schemas for User and UserProfile
-- Alembic migration file (auto-generated)
+- `backend/app/models/user.py` ✅
+- `backend/app/schemas/user.py` ✅: request/response schemas for User and UserProfile
+- `backend/alembic/versions/0001_create_users_and_profiles.py` ✅: initial migration for users + user_profiles tables
 
-### Step 7 — Auth endpoints: register + login
+### Step 7 — Auth endpoints: register + login ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -198,9 +198,9 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 | Token format | Bearer in Authorization header; refresh token deferred to later |
 
 **Files created:**
-- `backend/app/routers/auth.py`
+- `backend/app/routers/auth.py` ✅
 
-### Step 8 — Frontend login page
+### Step 8 — Frontend login page ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -210,8 +210,8 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 | Style | Navy background (`--secondary`), centered form card, light input fields using `--primary` border |
 
 **Files created:**
-- `frontend/app/login/page.tsx`
-- `frontend/lib/auth.ts` — fetch wrapper with JWT header, token management, auth state hook
+- `frontend/app/login/page.tsx` ✅
+- `frontend/lib/auth.ts` ✅ — fetch wrapper with JWT header, token management, auth state hook
 
 ### Step 9 — Profile creation for new users
 
