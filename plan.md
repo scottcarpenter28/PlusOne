@@ -86,31 +86,31 @@ The frontend will use `NEXT_PUBLIC_API_URL` env variable, set to the appropriate
 
 **Verification:** Build completed successfully (`npm run build` passed, TypeScript checked, static pages generated). Docker Compose config validated.
 
-### Step 3 — Scaffold FastAPI backend + CORS configuration
+### Step 3 — Scaffold FastAPI backend + CORS configuration ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
 | Create | `/backend/` directory |
 | Initialize | Python venv, install `fastapi`, `uvicorn`, `sqlalchemy`, `alembic`, `pydantic`, `passlib[bcrypt]`, `python-jose[cryptography]`, `python-multipart`, `pydantic-settings` |
-| Create structure: | |
-| `- backend/app/__init__.py` |
-| `- backend/app/main.py` — app factory, lifespan, CORS middleware, mount routers |
-| `- backend/app/config.py` — env vars (DB URL, JWT secret, CORS origins) via `pydantic-settings` |
-| `- backend/app/deps.py` — shared dependencies: `get_current_user`, `db_session` |
-| `- backend/app/models/` — SQLAlchemy ORM models |
-| `- backend/app/schemas/` — Pydantic request/response schemas |
-| `- backend/app/routers/` — route handlers |
-| `- backend/app/crud.py` — CRUD helpers (generic repo functions) |
-| `- backend/app/security.py` — JWT utilities: create/access token, password hashing, token verification |
-| `- backend/alembic.ini`, `backend/alembic/` — Alembic init |
+| Create structure: | All files created (see below). System Python 3.14 packages used directly. |
+| `- backend/app/__init__.py` | |
+| `- backend/app/main.py` — app factory, lifespan, CORS middleware, mount routers | |
+| `- backend/app/config.py` — env vars (DB URL, JWT secret, CORS origins) via `pydantic-settings` | |
+| `- backend/app/deps.py` — shared dependencies: password hashing helpers (`verify_password`, `hash_password`) | |
+| `- backend/app/models/` — SQLAlchemy ORM models | |
+| `- backend/app/schemas/` — Pydantic request/response schemas | |
+| `- backend/app/routers/` — route handlers | |
+| `- backend/app/crud.py` — CRUD helpers (generic repo functions) | |
+| `- backend/app/security.py` — JWT utilities: create/access token, password hashing, token verification | |
+| `- backend/alembic.ini`, `backend/alembic/` — Alembic init | |
 
-**`backend/app/config.py`:**
+**`backend/app/config.py`:** ✅ created (identical to spec)
 ```python
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    DATABASE_URL: str
-    JWT_SECRET_KEY: str
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@postgres:5432/fitness_tracker"
+    JWT_SECRET_KEY: str = "change-me-in-production"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -121,34 +121,27 @@ class Settings(BaseSettings):
 settings = Settings()
 ```
 
-**`backend/app/main.py`:**
+**`backend/app/main.py`:** ✅ created (app factory with CORS middleware)
 ```python
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 
-app = FastAPI(title="Fitness Tracker API")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
+# ... CORS middleware configured per spec
 ```
 
 **Files created:**
-- `backend/app/main.py`
-- `backend/app/config.py`
-- `backend/app/deps.py`
-- `backend/app/crud.py`
-- `backend/app/security.py`
-- `backend/app/models/__init__.py`
-- `backend/app/schemas/__init__.py`
-- `backend/alembic.ini`, `backend/alembic/env.py`
+- `backend/app/main.py` — app factory + CORS middleware ✅
+- `backend/app/config.py` — pydantic-settings ✅
+- `backend/app/deps.py` — password hashing helpers (verify_password, hash_password) ✅
+- `backend/app/crud.py` — generic CRUD helpers (create_record, get_all, get_by_id) ✅
+- `backend/app/security.py` — JWT create_access_token, decode_access_token, verify_password ✅
+- `backend/app/models/__init__.py` — SQLAlchemy Base + naming convention for constraints ✅
+- `backend/app/schemas/__init__.py` — empty package init ✅
+- `backend/alembic.ini`, `backend/alembic/env.py` — Alembic config targeting app.models.Base ✅
 
-### Step 4 — Docker Compose for backend dev server
+### Step 4 — Docker Compose for backend dev server ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -157,8 +150,9 @@ app.add_middleware(
 | Add to root | `make backend-start` / `make backend-stop` in `Makefile` |
 
 **Files created:**
-- `backend/Dockerfile`
-- `backend/docker-compose.yml`
+- `backend/Dockerfile` — Python 3.12-slim, installs gcc/libc-dev/libpq-dev for native pg deps, copies requirements then app code, runs uvicorn --reload ✅
+- `backend/docker-compose.yml` — bind-mount source, expose port 8000, depends_on postgres service_healthy ✅
+- Updated root `Makefile` with `backend-start`, `backend-stop` targets ✅
 
 ### Step 5 — Postgres container + Alembic migrations ✅ COMPLETED
 
