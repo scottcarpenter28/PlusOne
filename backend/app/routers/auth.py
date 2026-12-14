@@ -68,7 +68,7 @@ def login(body: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserRead)
-def me(current_user_id: str = Depends(get_current_user)):
+def me(current_user_id: str = Depends(get_current_user), db: Session = Depends(get_db)):
     """Return the authenticated user's profile data."""
     user = db.get(User, current_user_id)
     if not user:

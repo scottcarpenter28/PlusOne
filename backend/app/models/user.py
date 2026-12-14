@@ -2,19 +2,21 @@
 
 import uuid as uuid_pkg
 
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, String, func
-from sqlalchemy.dialects.postgresql import UUID
+from enum import Enum as PyEnum
+
+from sqlalchemy import Column, DateTime, ForeignKey, String, func
+from sqlalchemy.dialects.postgresql import ENUM as PGEnum, UUID
 from sqlalchemy.orm import relationship
 
 from . import Base
 
 
-class WeightUnit(str, Enum):
+class WeightUnit(str, PyEnum):
     LB = "LB"
     KG = "KG"
 
 
-class DistanceUnit(str, Enum):
+class DistanceUnit(str, PyEnum):
     MI = "MI"
     KM = "KM"
 
@@ -38,7 +40,15 @@ class UserProfile(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         primary_key=True,
     )
-    weight_unit = Column(Enum(WeightUnit), nullable=False, default=WeightUnit.LB)
-    distance_unit = Column(Enum(DistanceUnit), nullable=False, default=DistanceUnit.MI)
+    weight_unit = Column(
+        PGEnum(WeightUnit.LB.value, WeightUnit.KG.value, name="weightunit", native_enum=True),
+        nullable=False,
+        default=WeightUnit.LB,
+    )
+    distance_unit = Column(
+        PGEnum(DistanceUnit.MI.value, DistanceUnit.KM.value, name="distanceunit", native_enum=True),
+        nullable=False,
+        default=DistanceUnit.MI,
+    )
 
     user = relationship("User", back_populates="profile")

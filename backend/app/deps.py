@@ -17,18 +17,15 @@ _engine = None
 def _get_engine():
     global _engine
     if _engine is None:
-        # Use sync postgresql driver for SQLAlchemy sessions
-        url = settings.DATABASE_URL.replace("asyncpg", "psycopg2", 1)
-        _engine = create_engine(url)
+        _engine = create_engine(settings.DATABASE_URL)
     return _engine
-
-
-_get_session_local = sessionmaker(bind=_get_engine, class_=Session)
 
 
 def get_db():
     """Yield a SQLAlchemy session scoped to the request lifecycle."""
-    db = _get_session_local()
+    engine = _get_engine()
+    SessionLocal = sessionmaker(bind=engine, class_=Session)
+    db = SessionLocal()
     try:
         yield db
     finally:
