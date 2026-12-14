@@ -25,7 +25,7 @@ export default function LoginPage() {
       await login(email, password);
       // After login, check whether the user has a profile yet
       const hasProfile = await checkProfileExists();
-      router.push(hasProfile ? "/placeholder" : "/profile/create");
+      router.push(hasProfile ? "/dashboard" : "/profile/create");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

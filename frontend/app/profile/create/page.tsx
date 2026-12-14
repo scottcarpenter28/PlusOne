@@ -40,7 +40,7 @@ export default function ProfileCreatePage() {
         throw new Error("Failed to save profile");
       }
 
-      router.push("/placeholder");
+      router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

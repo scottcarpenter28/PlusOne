@@ -36,7 +36,7 @@ export default function RegisterPage() {
     try {
       await register(email, password);
       // Register auto-creates a default profile → go straight to placeholder
-      router.push("/placeholder");
+      router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
