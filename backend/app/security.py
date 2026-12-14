@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from jose import jwt
+from jose.exceptions import JWTError
 from passlib.context import CryptContext
 
 from .config import settings
@@ -28,6 +29,8 @@ def decode_access_token(token: str) -> str | None:
         )
         return payload.get("sub")
     except JWTError:
+        return None
+    except Exception:  # catch any unexpected pyjwt/jose errors
         return None
 
 

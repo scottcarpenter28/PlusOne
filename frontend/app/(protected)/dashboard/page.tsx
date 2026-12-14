@@ -21,6 +21,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [creationError, setCreationError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,12 +59,18 @@ export default function DashboardPage() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ name, tags }),
-    }).then(async (res) => {
-      if (!res.ok) throw new Error("Failed to create exercise");
-      const created = await res.json();
-      setExercises((prev) => [created, ...prev]);
-      setModalOpen(false);
-    });
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to create exercise");
+        const created = await res.json();
+        setExercises((prev) => [created, ...prev]);
+        setModalOpen(false);
+      })
+      .catch((err) => {
+        setCreationError(err instanceof Error ? err.message : "Unknown error");
+        // Auto-dismiss after 4 seconds so it doesn't block the UI forever
+        setTimeout(() => setCreationError(null), 4000);
+      });
   }
 
   if (loading) {
@@ -138,6 +145,13 @@ export default function DashboardPage() {
           />
         ))}
       </div>
+
+      {/* Creation Error Toast */}
+      {creationError && (
+        <div className="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+          {creationError}
+        </div>
+      )}
 
       {/* New Exercise Modal */}
       {modalOpen && (
