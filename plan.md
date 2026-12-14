@@ -253,7 +253,7 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 
 ## Milestone C: Exercises CRUD
 
-### Step 11 — Exercise model + DB migration
+### Step 11 — Exercise model + DB migration ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -262,9 +262,9 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 | Create migration | Run `make migrate-up` to apply |
 
 **Files created:**
-- `backend/app/models/exercise.py`
-- `backend/app/schemas/exercise.py`
-- Alembic migration for Exercise table
+- `backend/app/models/exercise.py` ✅
+- `backend/app/schemas/exercise.py` ✅
+- `backend/alembic/versions/0002_create_exercises_table.py` ✅: migration for exercises table
 
 ### Step 12 — Backend exercise endpoints
 
