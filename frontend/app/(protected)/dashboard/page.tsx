@@ -1,0 +1,148 @@
+/**
+ * Dashboard — exercise list page with cards grid and "Add Exercise" modal trigger.
+ */
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { getAccessToken } from "@/lib/auth";
+import { NewExerciseModal } from "@/components/NewExerciseModal";
+import { ExerciseCard } from "@/components/ExerciseCard";
+
+interface ExerciseItem {
+  id: string;
+  name: string;
+  tags?: string[];
+  created_at: string;
+}
+
+export default function DashboardPage() {
+  const [exercises, setExercises] = useState<ExerciseItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadExercises() {
+      try {
+        const token = getAccessToken();
+        if (!token) return;
+
+        const res = await fetch("/api/exercises", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error(`Failed to load exercises: ${res.status}`);
+        const data = (await res.json()) as ExerciseItem[];
+        if (!cancelled) setExercises(data);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Unknown error");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadExercises();
+    return () => { cancelled = true; };
+  }, []);
+
+  function handleAddExercise(name: string, tags: string[]) {
+    const token = getAccessToken();
+    if (!token) return;
+
+    fetch("/api/exercises", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, tags }),
+    }).then(async (res) => {
+      if (!res.ok) throw new Error("Failed to create exercise");
+      const created = await res.json();
+      setExercises((prev) => [created, ...prev]);
+      setModalOpen(false);
+    });
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="space-y-4 text-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/30 border-t-primary mx-auto" />
+          <p className="text-fourth">Loading exercises…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="space-y-3 text-center max-w-md px-6">
+          <p className="text-red-400 text-lg font-medium">Something went wrong</p>
+          <p className="text-fourth/70 text-sm">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (exercises.length === 0) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="space-y-6 text-center max-w-lg px-6">
+          <h1 className="text-4xl font-bold tracking-tight text-primary">Your Exercises</h1>
+          <p className="text-lg text-fourth">
+            Track your workouts and monitor progress over time. Start by adding your first exercise below.
+          </p>
+          <button
+            onClick={() => setModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-third transition-colors hover:bg-fourth"
+          >
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Add Exercise
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold text-primary">Your Exercises</h1>
+        <button
+          onClick={() => setModalOpen(true)}
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-third transition-colors hover:bg-fourth"
+        >
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          Add Exercise
+        </button>
+      </div>
+
+      {/* Exercise Cards Grid */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {exercises.map((exercise) => (
+          <ExerciseCard
+            key={exercise.id}
+            id={exercise.id}
+            name={exercise.name}
+            tags={exercise.tags}
+            weightHistory={[]}
+          />
+        ))}
+      </div>
+
+      {/* New Exercise Modal */}
+      {modalOpen && (
+        <NewExerciseModal onClose={() => setModalOpen(false)} onSubmit={handleAddExercise} />
+      )}
+    </div>
+  );
+}
