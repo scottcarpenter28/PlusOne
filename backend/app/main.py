@@ -13,10 +13,11 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
     )
 
-    # CORS middleware
+    # CORS middleware — accept comma-separated origins for dev flexibility
+    allowed = [o.strip() for o in settings.FRONTEND_URL.split(",")] if settings.FRONTEND_URL else []
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.FRONTEND_URL],
+        allow_origins=allowed,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

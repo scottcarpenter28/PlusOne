@@ -32,6 +32,9 @@ services:
       - "3000:3000"
     env_file:
       - frontend/.env.local
+    environment:
+      # Override NEXT_PUBLIC_API_URL for Docker networking so the proxy forwards to the backend container
+      NEXT_PUBLIC_API_URL: http://backend:8000/api
     depends_on:
       backend:
         condition: service_started

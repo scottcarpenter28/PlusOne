@@ -28,7 +28,7 @@ export function clearToken(): void {
 
 // ---- Authenticated fetch wrapper ----
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
+// ---- Authenticated fetch wrapper (uses /api proxy via Next.js rewrites) ----
 
 async function fetchAuthenticated(
   path: string,
@@ -48,7 +48,7 @@ async function fetchAuthenticated(
     headers["Content-Type"] = "application/json";
   }
 
-  return fetch(`${API_URL}${path}`, { ...options, headers });
+  return fetch(path, { ...options, headers });
 }
 
 // ---- Types ----
@@ -81,7 +81,7 @@ export function useAuth() {
   /** Log in and persist the user profile. Returns true if a profile was already created during register. */
   const login = useCallback(
     async (email: string, password: string): Promise<boolean> => {
-      const res = await fetch(`${API_URL}/api/auth/login`, {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -112,7 +112,7 @@ export function useAuth() {
   /** Register a new user. Returns true if the default profile was auto-created (always true). */
   const register = useCallback(
     async (email: string, password: string): Promise<boolean> => {
-      const res = await fetch(`${API_URL}/api/auth/register`, {
+      const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
