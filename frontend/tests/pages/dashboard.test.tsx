@@ -6,6 +6,10 @@ vi.mock("../../lib/auth", () => ({
   getAccessToken: vi.fn(() => "test-jwt-token"),
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 const mockExercises = [
   { id: "1", name: "Bench Press", tags: ["chest"], created_at: "2025-01-15T00:00:00Z" },
   { id: "2", name: "Squat", tags: ["legs"], created_at: "2025-01-14T00:00:00Z" },

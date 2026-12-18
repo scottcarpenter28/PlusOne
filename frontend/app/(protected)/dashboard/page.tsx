@@ -114,6 +114,11 @@ export default function DashboardPage() {
             Add Exercise
           </button>
         </div>
+
+        {/* New Exercise Modal — must be outside the early-return branches */}
+        {modalOpen && (
+          <NewExerciseModal onClose={() => setModalOpen(false)} onSubmit={handleAddExercise} />
+        )}
       </div>
     );
   }
@@ -152,11 +157,6 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-300">
           {creationError}
         </div>
-      )}
-
-      {/* New Exercise Modal */}
-      {modalOpen && (
-        <NewExerciseModal onClose={() => setModalOpen(false)} onSubmit={handleAddExercise} />
       )}
     </div>
   );

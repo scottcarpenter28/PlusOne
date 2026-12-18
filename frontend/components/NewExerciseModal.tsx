@@ -22,6 +22,15 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
     document.getElementById("exercise-name-input")?.focus();
   }, []);
 
+  // ESC key closes the modal (document-level listener since the div isn't focusable)
+  useEffect(() => {
+    function handleKeydown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKeydown);
+    return () => document.removeEventListener("keydown", handleKeydown);
+  }, [onClose]);
+
   function handleOverlayClick(e: React.MouseEvent) {
     if (e.target === overlayRef.current) onClose();
   }
@@ -37,10 +46,6 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
     onSubmit(trimmed, tags);
   }
 
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") onClose();
-  }
-
   const tags = tagInput
     .split(",")
     .map((t) => t.trim())
@@ -54,7 +59,6 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
       aria-label="Create new exercise"
       className="fixed inset-0 z-50 flex items-center justify-center bg-third/80 px-4"
       onClick={handleOverlayClick}
-      onKeyDown={handleKeyDown}
     >
       <div className="w-full max-w-md rounded-xl border border-primary/10 bg-secondary p-6 shadow-lg">
         <h2 className="mb-5 text-2xl font-bold text-primary">New Exercise</h2>
