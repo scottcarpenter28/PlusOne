@@ -5,6 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/lib/auth";
 import { NewExerciseModal } from "@/components/NewExerciseModal";
 import { ExerciseCard } from "@/components/ExerciseCard";
@@ -17,6 +18,8 @@ interface ExerciseItem {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
+
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,29 +27,28 @@ export default function DashboardPage() {
   const [creationError, setCreationError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    const token = getAccessToken();
+    if (!token) {
+      router.push("/login");
+      return;
+    }
 
     async function loadExercises() {
       try {
-        const token = getAccessToken();
-        if (!token) return;
-
         const res = await fetch("/api/exercises", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error(`Failed to load exercises: ${res.status}`);
-        const data = (await res.json()) as ExerciseItem[];
-        if (!cancelled) setExercises(data);
+        setExercises((await res.json()) as ExerciseItem[]);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unknown error");
+        setError(err instanceof Error ? err.message : "Unknown error");
       } finally {
-        if (!cancelled) setLoading(false);
+        setLoading(false);
       }
     }
 
     loadExercises();
-    return () => { cancelled = true; };
-  }, []);
+  }, [router]);
 
   function handleAddExercise(name: string, tags: string[]) {
     const token = getAccessToken();
@@ -68,7 +70,6 @@ export default function DashboardPage() {
       })
       .catch((err) => {
         setCreationError(err instanceof Error ? err.message : "Unknown error");
-        // Auto-dismiss after 4 seconds so it doesn't block the UI forever
         setTimeout(() => setCreationError(null), 4000);
       });
   }

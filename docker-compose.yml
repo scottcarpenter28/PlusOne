@@ -37,6 +37,8 @@ services:
     env_file:
       - frontend/.env.local
     environment:
+      # Backend base URL for API proxy route handler to use
+      BACKEND_URL: http://backend:8000
       # Override NEXT_PUBLIC_API_URL for Docker networking so the proxy forwards to the backend container
       NEXT_PUBLIC_API_URL: http://backend:8000/api
     depends_on:
