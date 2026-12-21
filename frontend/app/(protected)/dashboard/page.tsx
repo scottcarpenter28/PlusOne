@@ -98,8 +98,8 @@ export default function DashboardPage() {
 
   if (exercises.length === 0) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="space-y-6 text-center max-w-lg px-6">
+      <div className="flex min-h-[60vh] items-center justify-center px-4 sm:px-6">
+        <div className="w-full max-w-lg space-y-6 text-center">
           <h1 className="text-4xl font-bold tracking-tight text-primary">Your Exercises</h1>
           <p className="text-lg text-fourth">
             Track your workouts and monitor progress over time. Start by adding your first exercise below.
@@ -119,9 +119,9 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-primary/10 pb-4">
         <h1 className="text-3xl font-bold text-primary">Your Exercises</h1>
         <button
           onClick={() => setModalOpen(true)}
