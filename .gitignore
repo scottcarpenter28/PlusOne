@@ -40,3 +40,7 @@ venv/
 .venv/
 env/
 .ENV/
+
+# Backend env files (keep .env.example for reference)
+backend/.env*
+!backend/.env.example

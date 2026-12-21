@@ -32,3 +32,21 @@ migrate-init:
 
 migrate-autogenerate:
 	bash backend/scripts/migrate.sh autogenerate $(msg)
+
+# ── Linting & formatting ───────────────────────────────────────────
+
+.PHONY: lint format check-all lint.frontend lint.backend format.frontend format.backend
+
+lint: lint.frontend lint.backend
+lint.frontend:
+	npm --prefix frontend run lint
+lint.backend:
+	ruff check backend/
+
+format: format.frontend format.backend
+format.frontend:
+	npm --prefix frontend run format
+format.backend:
+	black backend/ && ruff format backend/
+
+check-all: lint format

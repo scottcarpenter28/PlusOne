@@ -1,0 +1,12 @@
+# Ruff configuration (ruff.toml)
+line-length = 100
+
+[format]
+quote-style = "single"      # black default
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[lint]
+select = ["E", "F", "I", "B"]  # pycodestyle, flake8-bugbear, isort
+ignore = ["E501"]              # black handles line length
