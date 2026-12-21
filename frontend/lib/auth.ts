@@ -57,6 +57,9 @@ export interface UserPayload {
   id: string;
   email: string;
   created_at: string;
+  /** User profile preferences (populated via fetchProfile after login). */
+  weight_unit?: "LB" | "KG";
+  distance_unit?: "MI" | "KM";
 }
 
 // ---- React hook ----
@@ -101,7 +104,14 @@ export function useAuth() {
         throw new Error("Could not fetch user profile after login");
       }
 
-      const userData = (await userRes.json()) as UserPayload;
+      let userData = (await userRes.json()) as UserPayload;
+
+      // Fetch profile preferences and merge them into the cached user object
+      const profile = await fetchProfile();
+      if (profile) {
+        userData = { ...userData, weight_unit: profile.weight_unit as "LB" | "KG", distance_unit: profile.distance_unit as "MI" | "KM" };
+      }
+
       sessionStorage.setItem(USER_KEY, JSON.stringify(userData));
       setUser(userData);
       return false; // existing user — no profile_created flag
