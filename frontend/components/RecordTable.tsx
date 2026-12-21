@@ -9,17 +9,25 @@ import { useState, useMemo } from "react";
 
 import { useExerciseRecords } from "@/hooks/useRecords";
 import type { RecordRead } from "@/lib/types";
+import { convertWeight, weightSymbol, isCardioExercise } from "@/lib/utils";
+import { useUserProfile } from "@/hooks/useProfile";
 
 interface RecordTableProps {
   exerciseId: string;
+  /** Tags of the current exercise (used to detect cardio exercises). */
+  tags?: string[];
 }
 
 const PAGE_SIZE = 10;
 
-export function RecordTable({ exerciseId }: RecordTableProps) {
+export function RecordTable({ exerciseId, tags }: RecordTableProps) {
   const [page, setPage] = useState(1);
   const limit = PAGE_SIZE;
   const offset = (page - 1) * PAGE_SIZE;
+
+  const prefs = useUserProfile();
+  const isCardio = isCardioExercise(tags);
+  const needsWeightConversion = !isCardio && prefs.weight_unit !== "LB";
 
   const { data, isLoading } = useExerciseRecords(exerciseId, { limit, offset });
   const total = data?.total ?? 0;
@@ -31,6 +39,15 @@ export function RecordTable({ exerciseId }: RecordTableProps) {
 
   return (
     <div className="rounded-xl border border-primary/10 bg-third/60">
+      {/* "Displaying in" label — shown when units were converted */}
+      {needsWeightConversion && (
+        <div className="border-b border-primary/10 px-4 py-2 sm:px-6">
+          <span className="text-xs text-fourth/50">
+            Displaying in {weightSymbol(prefs.weight_unit)}
+          </span>
+        </div>
+      )}
+
       {/* Table header */}
       <div className="grid grid-cols-3 gap-4 border-b border-primary/10 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fourth sm:px-6">
         <span>Date</span>
@@ -55,9 +72,26 @@ export function RecordTable({ exerciseId }: RecordTableProps) {
         </div>
       ) : (
         <div className="divide-y divide-primary/10">
-          {items.map((record) => (
-            <RecordRow key={record.id} record={record} />
-          ))}
+          {items.map((record) => {
+            const displayUnit = weightSymbol(prefs.weight_unit);
+            const unitsMatch = prefs.weight_unit === record.weight_unit_used;
+            const convertedSets = converted(
+              record.sets,
+              record.weight_unit_used,
+              prefs.weight_unit,
+            );
+            return (
+              <RecordRow
+                key={record.id}
+                record={record}
+                convertedSets={convertedSets}
+                displayUnitSymbol={displayUnit}
+                originalWeightUnit={record.weight_unit_used}
+                unitsMatch={unitsMatch}
+                isCardio={isCardio}
+              />
+            );
+          })}
         </div>
       )}
 
@@ -94,27 +128,47 @@ export function RecordTable({ exerciseId }: RecordTableProps) {
 
 interface RecordRowProps {
   record: RecordRead;
+  convertedSets: Array<{ reps: number; weight: number }>;
+  displayUnitSymbol: string;
+  originalWeightUnit: "LB" | "KG";
+  unitsMatch: boolean;
+  isCardio: boolean;
 }
 
-function RecordRow({ record }: RecordRowProps) {
+function RecordRow({
+  record,
+  convertedSets,
+  displayUnitSymbol,
+  originalWeightUnit,
+  unitsMatch,
+  isCardio,
+}: RecordRowProps) {
   const formattedDate = new Date(record.recorded_at).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 
-  const unitSymbol = record.weight_unit_used === "LB" ? "lbs" : "kg";
-  const setsInfo = formatSets(record.sets, unitSymbol);
+  const setsInfo = formatSets(convertedSets, displayUnitSymbol, isCardio);
 
   return (
     <div className="grid grid-cols-3 gap-4 px-4 py-3 text-sm sm:px-6">
       <span className="text-primary font-medium">{formattedDate}</span>
       <span className="flex items-center gap-1 text-fourth">
-        <span className="rounded bg-secondary/60 px-1.5 py-0.5 text-xs font-medium">{record.weight_unit_used}</span>
+        {unitsMatch ? (
+          <span className="rounded bg-secondary/60 px-1.5 py-0.5 text-xs font-medium">{originalWeightUnit}</span>
+        ) : (
+          <>
+            <span className="rounded bg-secondary/60 px-1.5 py-0.5 text-xs font-medium">{originalWeightUnit}</span>
+            <span className="text-[10px] text-fourth/40">→ {displayUnitSymbol}</span>
+          </>
+        )}
         {record.distance_unit_used && (
-          <span className="rounded bg-secondary/40 px-1.5 py-0.5 text-xs font-medium text-fourth/60">
-            {record.distance_unit_used}
-          </span>
+          <>
+            <span className="rounded bg-secondary/40 px-1.5 py-0.5 text-xs font-medium text-fourth/60">
+              {record.distance_unit_used}
+            </span>
+          </>
         )}
       </span>
       <span className="text-primary">{setsInfo}</span>
@@ -122,9 +176,24 @@ function RecordRow({ record }: RecordRowProps) {
   );
 }
 
+// ---- Conversion helper for sets ----
+
+function converted(
+  sets: Array<{ reps: number; weight: number }>,
+  from: "LB" | "KG",
+  to: "LB" | "KG",
+): Array<{ reps: number; weight: number }> {
+  if (from === to) return sets;
+  return sets.map((s) => ({ ...s, weight: convertWeight(s.weight, from, to) }));
+}
+
 // ---- Formatting helpers ----
 
-function formatSets(sets: Array<{ reps: number; weight: number }>, unit: string): string {
+function formatSets(
+  sets: Array<{ reps: number; weight: number }>,
+  unit: string,
+  _isCardio?: boolean,
+): string {
   if (sets.length === 0) return "No sets";
 
   const allSameWeight = sets.every((s) => s.weight === sets[0].weight);

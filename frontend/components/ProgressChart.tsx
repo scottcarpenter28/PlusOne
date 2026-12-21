@@ -11,6 +11,8 @@ import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, ReferenceL
 import { useExerciseRecordsUnlimited, transformToChartDatum } from "@/hooks/useRecords";
 import type { MetricToggle } from "@/hooks/useRecords";
 import type { RecordRead } from "@/lib/types";
+import { convertWeight, weightSymbol, isCardioExercise } from "@/lib/utils";
+import { useUserProfile } from "@/hooks/useProfile";
 
 const COLORS = {
   weight: "#9BA4B5", // --fourth
@@ -19,11 +21,16 @@ const COLORS = {
 
 interface ProgressChartProps {
   exerciseId: string;
+  /** Tags of the current exercise (used to detect cardio exercises). */
+  tags?: string[];
 }
 
-export function ProgressChart({ exerciseId }: ProgressChartProps) {
+export function ProgressChart({ exerciseId, tags }: ProgressChartProps) {
   const { data, isLoading } = useExerciseRecordsUnlimited(exerciseId);
+  const prefs = useUserProfile();
 
+  // Detect if the user's preferred unit differs from what records were entered in
+  const isCardio = isCardioExercise(tags);
   // Active metric toggle (weight or reps)
   const [activeMetric, setActiveMetric] = useState<MetricToggle>("weight");
   // Visibility of each series independently
@@ -32,13 +39,24 @@ export function ProgressChart({ exerciseId }: ProgressChartProps) {
 
   const isEmpty = !data?.items.length;
 
-  // Transform records → chart data shape
+  // Check if any record was stored in a different unit than user prefers
+  const hasMixedUnits = data?.items.some(
+    (r) => r.weight_unit_used !== prefs.weight_unit,
+  );
+
+  // Convert each datum from its original weight unit to user preference
+  // (no-op when units already match, so zero cost)
   type Datum = { date: string; weight: number | null; reps: number | null };
   const chartData = useMemo<Datum[]>(() => {
     if (!data) return [];
     const transformed = transformToChartDatum(data.items);
-    return transformed.map(({ date, ...rest }) => ({ date, ...rest }));
-  }, [data]);
+    return transformed.map((d) => ({
+      ...d,
+      weight: d.weight !== null && !isCardio
+        ? convertWeight(d.weight, d.weight_unit, prefs.weight_unit)
+        : d.weight,
+    }));
+  }, [data, isCardio, prefs.weight_unit]);
 
   // Determine which series to show based on active metric + visibility
   const shouldShowWeight = activeMetric === "weight" && showWeight;
@@ -108,6 +126,13 @@ export function ProgressChart({ exerciseId }: ProgressChartProps) {
         </div>
       </div>
 
+      {/* "Displaying in" label — shown when units were converted */}
+      {hasMixedUnits && !isCardio && (
+        <p className="mb-2 text-xs text-fourth/50">
+          Displaying in {weightSymbol(prefs.weight_unit)}
+        </p>
+      )}
+
       {/* Chart */}
       <div className="h-[300px] w-full">
         {isEmpty || !hasVisibleSeries ? (
@@ -143,7 +168,11 @@ export function ProgressChart({ exerciseId }: ProgressChartProps) {
                 domain={["auto", "auto"]}
                 tick={{ fontSize: 12, fill: "#9BA4B5" }}
                 axisLine={{ stroke: "#39486730" }}
-                tickFormatter={(v: number) => v.toLocaleString()}
+                tickFormatter={(v: number) => {
+                  if (activeMetric === "reps") return v.toLocaleString();
+                  const sym = weightSymbol(prefs.weight_unit);
+                  return `${v.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${sym}`;
+                }}
               />
               <Tooltip
                 contentStyle={{

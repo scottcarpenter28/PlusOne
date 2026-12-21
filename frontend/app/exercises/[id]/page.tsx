@@ -150,12 +150,12 @@ function InnerPage({ exerciseId }: { exerciseId: string }) {
         <div className="flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
           {/* Progress Chart */}
           {exercise && (
-            <ProgressChart exerciseId={exercise.id} />
+            <ProgressChart exerciseId={exercise.id} tags={exercise.tags} />
           )}
 
           {/* Record Table */}
           {exercise && (
-            <RecordTable exerciseId={exercise.id} />
+            <RecordTable exerciseId={exercise.id} tags={exercise.tags} />
           )}
 
           {/* Create new exercise CTA if current exercise not found */}

@@ -337,66 +337,89 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 
 ---
 
-## Milestone E: Exercise Detail Frontend
+## Milestone E: Exercise Detail Frontend — ✅ COMPLETE
 
-### Step 17 — Exercise detail page shell + sidebar nav
+**Committed:** `9e907cf`, `317d105`, `c68045c`, `1e9f742`
+
+### Step 17 — Exercise detail page shell + sidebar nav ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
 | Route | `/frontend/app/exercises/[id]/page.tsx` |
-| Layout: | **Left sidebar** (240px on desktop, collapsible via hamburger on mobile) — list of all user's exercises as clickable cards (name + mini chart). Collapses to 0 width when toggled off. Use CSS transitions for smooth expand/collapse.<br><br>**Main content area** — header with exercise name, date range selector, then chart + table sections below |
-| Data fetch | GET `/api/exercises` on mount → build sidebar list. GET detail route params for exercise name |
+| Layout: | **Left sidebar** (240px on desktop, collapsible via hamburger) — list of all user's exercises as clickable cards. Collapses to 0 width when toggled off. On mobile (<768px): hidden by default, slides in as overlay with semi-transparent backdrop.<br><br>**Main content area** — header with exercise name, then chart + table sections below |
+| Data fetch | GET `/api/exercises` on mount via React Query `useQuery(['exercises'])` → builds sidebar list |
 
 **Files created:**
-- `frontend/app/exercises/[id]/page.tsx`
+- `frontend/app/exercises/[id]/page.tsx` — detail page layout shell
+- `frontend/app/exercises/[id]/loading.tsx` — Suspense fallback
+- `frontend/app/exercises/[id]/providers.tsx` — QueryClientProvider + ToastProvider
 - `frontend/components/Sidebar.tsx` — collapsible sidebar with exercise list
 - `frontend/components/ExerciseListItem.tsx` — compact card for sidebar
 
-### Step 18 — Progress chart on exercise page
+### Step 18 — Progress chart on exercise page ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
-| Chart library | **Recharts** — install in frontend via `npm i recharts` |
+| Chart library | **Recharts** (already installed from Step 13) |
 | Component | `/frontend/components/ProgressChart.tsx` |
-| Features: | - Line chart showing both weight (primary Y-axis) and reps (secondary Y-axis)<br>- Toggle buttons to show/hide each data series independently<br>- X-axis: date (recorded_at), formatted by Recharts `<XAxis dataKey="date" />`<br>- Responsive: use `<ResponsiveContainer>` from recharts<br>- Chart colors: weight line in `--fourth` (gray blue), reps line in a complementary accent (e.g., green) |
-| Data source | Fetch `GET /api/exercises/{id}/records?limit=100&offset=0` → transform to `{date, weight, reps}` array for chart |
+| Features: | - Single Y-axis chart with **toggle buttons** for weight/reps display (not dual axis)<br>- Eye-icon toggle per series to show/hide independently<br>- X-axis: date formatted "Jan 15", responsive via `<ResponsiveContainer>`<br>- Chart colors: weight line in `--fourth` (#9BA4B5), reps line in green accent (#6EE7B7)<br>- Fill gradient below the active series |
+| Data source | Fetch `GET /api/exercises/{id}/records?limit=100&offset=0` → transform to `{date, weight, reps}` array for chart (sorted ascending) |
 
 **Files created:**
 - `frontend/components/ProgressChart.tsx`
 
-### Step 19 — Paginated table with last 10 records
+### Step 19 — Paginated table with last 10 records ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
 | Component | `/frontend/components/RecordTable.tsx` |
-| Layout: | - Column headers: Date, Exercise Name (already known but useful), Weight Unit, Sets breakdown<br>- Default view: last 10 records (backend pagination already handles this)<br>- Pagination controls at bottom: previous / next + page indicator |
-| Set display | For each record, parse `sets` JSON and display in a compact format: "3 sets × 8 reps @ 135 lbs" or "Set 1: 8×135, Set 2: 8×130, ..." if weights differ per set |
+| Layout: | - Column headers: Date | Weight Unit | Sets breakdown<br>- Default view: **10 records per page** (matches backend default)<br>- Pagination controls at bottom: previous / next + "Page X of Y" indicator, total count |
+| Set display | Compact format: `"3 sets × 8 reps @ 135 lbs"` or `"Set 1: 8×135, Set 2: 8×130, Set 3: 8×125"` if weights differ per set |
 
 **Files created:**
 - `frontend/components/RecordTable.tsx`
 
-### Step 20 — "Add Record" modal form
+### Step 20 — "Add Record" modal form ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
 | Component | `/frontend/components/AddRecordModal.tsx` |
-| Fields: | - **Date picker** (default today, required)<br>- **Weight unit** dropdown (from user's saved preference, selectable) — LB / KG<br>- **Distance unit** dropdown (optional, for cardio exercises) — MI / KM<br>- **Sets section**: start with 1 set row → add/remove buttons. Each row has reps (number input) and weight (number input)<br>- **"All sets same weight"** checkbox: when checked, a single weight field appears above all rows; changing it updates every set's weight simultaneously |
-| On submit | POST to `POST /api/exercises/{id}/records` → on success: close modal, revalidate both chart data and table data (use SWR or React Query to refetch) |
+| Fields: | - **Date picker** (defaults to today, required)<br>- **Weight unit** dropdown (LB / KG, from user profile) — required<br>- **Distance unit** dropdown (MI / KM, shown conditionally only for cardio exercises) — conditional<br>- **Sets section**: starts with 1 set row → add/remove buttons. Each row has reps + weight inputs<br>- **"All sets same weight" checkbox**: shared weight field propagates to every set row when checked |
+| On submit | React Query `useMutation` → POST `/api/exercises/{id}/records` → on success: close modal, invalidate chart + table queries via `queryClient.invalidateQueries()` |
 
 **Files created:**
 - `frontend/components/AddRecordModal.tsx`
 
-### Step 21 — Wire up submit → refresh cycle
+### Step 21 — Wire up submit → refresh cycle ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
-| Data fetching | Use a lightweight caching strategy: **SWR** (`npm i swr`) or React Query for automatic refetching. Configure `revalidateOnFocus`, `revalidateOnMount` for dashboard and detail pages. |
-| On record submit success | Call SWR's `mutate()` or React Query's `invalidateQueries()` for the exercise-specific data keys, triggering re-fetch of chart + table data |
-| Error handling | Show toast/snackbar on API errors (weight too large, validation failed, etc.) |
+| Data fetching | **React Query** (`@tanstack/react-query`, installed via `npm i @tanstack/react-query`) — automatic refetching, caching, invalidation |
+| On record submit success | `queryClient.invalidateQueries({ queryKey: ['records', exerciseId] })` → auto-refetches chart + table data. Also invalidates `['exercises']` to update sidebar counts. |
+| Error handling | Custom lightweight **Toast component** — stackable, auto-dismisses after 3s, slide-in/out CSS animation, no external dependency |
 
 **Files created:**
-- Potentially `frontend/lib/api.ts` — central fetch wrapper with SWR hooks for exercises and records
-- `frontend/components/Toast.tsx` — simple toast notification component
+- `frontend/hooks/useExercises.ts` — `useExercises()`, `useCreateExercise()` React Query hooks
+- `frontend/hooks/useRecords.ts` — `useExerciseRecords()`, `useExerciseRecordsUnlimited()`, `transformToChartDatum()`, `useCreateRecord()` + mutation
+- `frontend/hooks/useProfile.ts` — `useUserProfile()` hook for weight/distance preferences
+- `frontend/lib/api-client.ts` — central authenticated fetch wrapper: `getExercises()`, `createExercise()`, `getRecords()`, `createRecord()`
+- `frontend/lib/types.ts` — shared TypeScript types (Exercise, RecordRead, PaginatedRecords, ChartDatum, SetInput)
+- `frontend/components/Toast.tsx` — lightweight toast notifications via React Context
+
+**Files modified:**
+- `frontend/app/globals.css` — added `@keyframes toast-in` animation
+- `frontend/lib/auth.ts` — extended `UserPayload` with `weight_unit`/`distance_unit`; updated login to also fetch and cache profile preferences
+
+**Post-implementation bug fixes applied:**
+| # | Issue | Fix | Commit |
+|---|-------|-----|--------|
+| 1 | Chart dates reversed (newest→oldest L→R) | Added `.sort()` ascending in `transformToChartDatum` | `c68045c` |
+| 2 | RecordTable "Invalid Date" in date column | Removed `+ "T00:00:00"` from `new Date()` call — backend already returns full ISO timestamp | `c68045c` |
+| 3 | Weight inputs reject non-increment values (e.g. 43 lbs) | Changed `step={2.5}`/`step={1}` to `step="any"` on both weight fields | `1e9f742` |
+
+---
+
+## Milestone F: Polish — NOT YET STARTED
 
 ---
 

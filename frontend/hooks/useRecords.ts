@@ -38,6 +38,7 @@ export function transformToChartDatum(records: RecordRead[]): ChartDatum[] {
       date: new Date(r.recorded_at).toISOString().split("T")[0],
       weight: r.sets.length > 0 ? Math.max(...r.sets.map((s) => s.weight)) : null,
       reps: r.sets.length > 0 ? Math.min(...r.sets.map((s) => s.reps)) : null,
+      weight_unit: r.weight_unit_used,
     }))
     .sort((a, b) => (a.date > b.date ? 1 : -1));
 }
