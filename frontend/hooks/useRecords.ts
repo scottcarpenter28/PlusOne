@@ -33,11 +33,13 @@ export function useExerciseRecordsUnlimited(exerciseId: string) {
 // ---- Transform records to chart data shape ----
 
 export function transformToChartDatum(records: RecordRead[]): ChartDatum[] {
-  return records.map((r) => ({
-    date: new Date(r.recorded_at).toISOString().split("T")[0],
-    weight: r.sets.length > 0 ? Math.max(...r.sets.map((s) => s.weight)) : null,
-    reps: r.sets.length > 0 ? Math.min(...r.sets.map((s) => s.reps)) : null,
-  }));
+  return records
+    .map((r) => ({
+      date: new Date(r.recorded_at).toISOString().split("T")[0],
+      weight: r.sets.length > 0 ? Math.max(...r.sets.map((s) => s.weight)) : null,
+      reps: r.sets.length > 0 ? Math.min(...r.sets.map((s) => s.reps)) : null,
+    }))
+    .sort((a, b) => (a.date > b.date ? 1 : -1));
 }
 
 // ---- Create record mutation ----

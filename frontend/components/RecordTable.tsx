@@ -97,7 +97,7 @@ interface RecordRowProps {
 }
 
 function RecordRow({ record }: RecordRowProps) {
-  const formattedDate = new Date(record.recorded_at + "T00:00:00").toLocaleDateString("en-US", {
+  const formattedDate = new Date(record.recorded_at).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
