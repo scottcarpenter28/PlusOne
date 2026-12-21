@@ -64,7 +64,7 @@ def create_record_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Exercise not found",
         )
-    if exercise.user_id != current_user_id:
+    if str(exercise.user_id) != current_user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You do not own this exercise",
