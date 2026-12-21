@@ -22,3 +22,4 @@ metadata.naming_convention = {
 # Each model class must be imported at least once for inspect_base to find its __table__.
 from app.models.user import User, UserProfile  # noqa: F401, E402
 from app.models.exercise import Exercise  # noqa: F401, E402
+from app.models.record import ExerciseRecord  # noqa: F401, E402

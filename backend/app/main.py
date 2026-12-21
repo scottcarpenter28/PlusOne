@@ -33,6 +33,9 @@ def create_app() -> FastAPI:
     from .routers.exercises import router as exercises_router  # noqa: F401
     app.include_router(exercises_router)
 
+    from .routers.records import router as records_router  # noqa: F401
+    app.include_router(records_router)
+
     return app
 
 

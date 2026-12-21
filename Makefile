@@ -1,4 +1,4 @@
-.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all migrate-up migrate-down migrate-init
+.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all migrate-up migrate-down migrate-init migrate-autogenerate
 
 frontend-start:
 	docker compose -f frontend/docker-compose.yml up -d
@@ -26,3 +26,6 @@ migrate-down:
 
 migrate-init:
 	bash backend/scripts/migrate.sh init
+
+migrate-autogenerate:
+	bash backend/scripts/migrate.sh autogenerate $(msg)

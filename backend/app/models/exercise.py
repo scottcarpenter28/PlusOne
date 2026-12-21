@@ -31,3 +31,5 @@ class Exercise(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+    records = relationship("ExerciseRecord", back_populates="exercise", lazy="dynamic")

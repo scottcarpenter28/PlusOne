@@ -91,3 +91,48 @@ def get_exercises_for_user(
         .limit(limit)
         .all()
     )
+
+
+# -- record helpers --
+
+
+def get_records_for_exercise_and_user(
+    session: Any,
+    exercise_id: str,
+    user_id: str,
+    *,
+    offset: int = 0,
+    limit: int = 100,
+) -> list:
+    """Return records for a specific exercise that belong to the given user."""
+    from app.models.record import ExerciseRecord
+
+    return (
+        session.query(ExerciseRecord)
+        .filter(
+            ExerciseRecord.exercise_id == exercise_id,
+            ExerciseRecord.user_id == user_id,
+        )
+        .order_by(ExerciseRecord.recorded_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+
+def count_records_for_exercise_and_user(
+    session: Any,
+    exercise_id: str,
+    user_id: str,
+) -> int:
+    """Return total record count for a specific exercise belonging to a user."""
+    from app.models.record import ExerciseRecord
+
+    return (
+        session.query(ExerciseRecord)
+        .filter(
+            ExerciseRecord.exercise_id == exercise_id,
+            ExerciseRecord.user_id == user_id,
+        )
+        .count()
+    )

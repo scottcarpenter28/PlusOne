@@ -16,6 +16,14 @@ case "$ACTION" in
   init|init-db)
     docker compose exec backend alembic init alembic || true
     ;;
+  autogenerate)
+    MSG="${2:-}"
+    if [ -z "$MSG" ]; then
+      echo "Usage: $0 autogenerate <migration-message>"
+      exit 1
+    fi
+    docker compose exec backend alembic revision --autogenerate -m "$MSG"
+    ;;
   *)
     echo "Usage: $0 {upgrade-head|downgrade-one|init}"
     exit 1
