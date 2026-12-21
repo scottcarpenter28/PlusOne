@@ -119,7 +119,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 pt-8 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-primary/10 pb-4">
         <h1 className="text-3xl font-bold text-primary">Your Exercises</h1>
