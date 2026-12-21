@@ -266,7 +266,7 @@ export function AddRecordModal({ exerciseId, tags, onClose }: AddRecordModalProp
                       <input
                         type="number"
                         min={0}
-                        step={weightUnit === "LB" ? 2.5 : 1}
+                        step="any"
                         value={sharedWeight || ""}
                         onChange={(e) => setSharedWeight(Number(e.target.value))}
                         className="w-24 rounded-lg border border-primary/20 bg-third px-3 py-2 text-primary text-sm focus:border-fourth focus:outline-none focus:ring-1 focus:ring-fourth/30"
@@ -376,7 +376,7 @@ function SetRow({ set: row, index, weightUnit, useSharedWeight, onChange, onRemo
           <input
             type="number"
             min={0}
-            step={weightUnit === "LB" ? 2.5 : 1}
+            step="any"
             value={row.weight || ""}
             onChange={(e) => onChange(index, "weight", Number(e.target.value))}
             className="w-24 rounded border border-primary/20 bg-third px-2 py-1.5 text-sm text-primary focus:border-fourth focus:outline-none focus:ring-1 focus:ring-fourth/30"
