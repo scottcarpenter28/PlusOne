@@ -310,7 +310,7 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 
 ## Milestone D: Records Backend
 
-### Step 15 — ExerciseRecord model + migration
+### Step 15 — ExerciseRecord model + migration ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -319,20 +319,21 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 | Migration | Run `make migrate-up` |
 
 **Files created:**
-- `backend/app/models/record.py`
-- `backend/app/schemas/record.py`
-- Alembic migration for ExerciseRecord table
+- `backend/app/models/record.py` ✅
+- `backend/app/schemas/record.py` ✅
+- `backend/alembic/versions/0003_create_exercise_records_table.py` ✅: migration for ExerciseRecord table with enum types
 
-### Step 16 — Backend record endpoints
+### Step 16 — Backend record endpoints ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
 | Route file | `/backend/app/routers/records.py` |
-| Endpoint `POST /api/exercises/{exercise_id}/records` | body: `{recorded_at, weight_unit_used, distance_unit_used?, sets: [{reps, weight}]}` → create. **Requires auth.** Returns created RecordRead. |
-| Endpoint `GET /api/exercises/{exercise_id}/records` | query params: `limit=10, offset=0`. Returns paginated list of records for that exercise belonging to current user. **Requires auth.** Returns `{items: [RecordRead], total: int}` |
+| Endpoint `POST /api/exercises/{exercise_id}/records` | body: `{recorded_at, weight_unit_used, distance_unit_used?, sets: [{reps, weight}]}` → create. **Requires auth.** Validates exercise ownership, cardio-tag distance requirements. Returns created RecordRead. |
+| Endpoint `GET /api/exercises/{exercise_id}/records` | query params: `limit=10, offset=0`. Returns paginated list of records for that exercise belonging to current user. **Requires auth.** Verifies ownership and scopes by user_id. Returns `{items: [RecordRead], total: int}` with pagination links. |
+| CRUD helpers | Added `get_records_for_exercise_and_user()` and `count_records_for_exercise_and_user()` in `/backend/app/crud.py` |
 
 **Files created:**
-- `backend/app/routers/records.py`
+- `backend/app/routers/records.py` ✅
 
 ---
 
