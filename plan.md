@@ -278,7 +278,7 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 **Files created:**
 - `backend/app/routers/exercises.py`
 
-### Step 13 — Frontend exercise list page (with cards + chart)
+### Step 13 — Frontend exercise list page (with cards + chart) ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
@@ -294,7 +294,7 @@ app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
 - `frontend/components/MiniChart.tsx` — thin Recharts wrapper that takes an array of `{date, weight}` and renders a small area chart (~80px tall)
 - `frontend/app/globals.css` — add card styles if Tailwind utilities aren't enough
 
-### Step 14 — "New Exercise" modal
+### Step 14 — "New Exercise" modal ✅ COMPLETED
 
 | Item | Details |
 |------|---------|
