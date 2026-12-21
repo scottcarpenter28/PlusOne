@@ -1,4 +1,4 @@
-.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all migrate-up migrate-down migrate-init migrate-autogenerate
+.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all rebuild-all migrate-up migrate-down migrate-init migrate-autogenerate
 
 frontend-start:
 	docker compose -f frontend/docker-compose.yml up -d
@@ -17,6 +17,9 @@ start-all:
 
 stop-all:
 	docker compose down
+
+rebuild-all:
+	docker compose up -d --build --force-recreate
 
 migrate-up:
 	bash backend/scripts/migrate.sh upgrade-head

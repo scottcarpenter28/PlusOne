@@ -13,6 +13,7 @@
 ```bash
 make start-all      # boot postgres → backend → frontend
 make stop-all       # bring everything down
+make rebuild-all    # rebuild images and restart (one-stop dev loop)
 ```
 
 Per-service: `make {frontend,backend}-{start,stop}`
