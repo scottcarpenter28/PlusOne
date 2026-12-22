@@ -19,6 +19,7 @@ class RecentRecord(BaseModel):
 
     date: str
     weight: Optional[float]
+    weight_unit: Literal['LB', 'KG']
 
 
 class ExerciseRead(BaseModel):

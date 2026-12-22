@@ -58,9 +58,10 @@ def list_exercises(
             'recent_records': [
                 {
                     'date': rec.recorded_at.strftime('%Y-%m-%d'),
-                    'weight': (max((s['weight'] for s in rec.sets), default=None)),
+                    'weight': max((s['weight'] for s in rec.sets), default=None),
+                    'weight_unit': rec.weight_unit_used.value,
                 }
-                for rec in recent_records
+                for rec in sorted(recent_records, key=lambda r: r.recorded_at)
             ],
         })
 

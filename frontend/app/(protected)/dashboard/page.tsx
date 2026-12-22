@@ -13,6 +13,7 @@ import { ExerciseCard } from '@/components/ExerciseCard'
 interface RecentRecord {
   date: string
   weight: number | null
+  weight_unit: 'LB' | 'KG'
 }
 
 interface ExerciseItem {

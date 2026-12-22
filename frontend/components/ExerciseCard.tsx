@@ -15,7 +15,7 @@ interface ExerciseCardProps {
   id: string
   name: string
   tags?: string[]
-  weightHistory?: { date: string; weight: number | null }[]
+  weightHistory?: Array<{ date: string; weight: number | null; weight_unit?: 'LB' | 'KG' }>
 }
 
 export function ExerciseCard({ id, name, tags, weightHistory }: ExerciseCardProps) {
@@ -35,30 +35,33 @@ export function ExerciseCard({ id, name, tags, weightHistory }: ExerciseCardProp
     return { weight_unit: 'LB' as 'LB' | 'KG' }
   }, [])
 
-  // Convert raw weights (stored in LB by the backend) to the user's preferred unit.
-  // Only compute the badge for non-cardio exercises.
+  // Compute the latest non-null weight and trend direction for the badge.
+  // Only show badge for non-cardio exercises. The backend stores raw values with
+  // original unit — we convert to user's preferred unit for display.
   const displayBadge = useMemo(() => {
     if (isCardio) return null
-    const entries = weightHistory
-      ?.filter((w) => w.weight != null) as Array<{ date: string; weight: number }> | undefined
-    if (!entries?.length) return null
 
-    const latest = entries[entries.length - 1]
-    // Find the second-to-last non-null entry for trend comparison
-    const prev = [...entries].reverse().find((e, i) => {
-      if (i === 0 || e.date === latest.date) return false
-      return true
-    })
+    // Filter to records that have a weight value, keeping original order (newest first).
+    // Sort by date descending to find the most recent entry.
+    const entries = [...(weightHistory ?? [])].filter((w) => w.weight != null).sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    )
 
-    const convertedLatest = convertWeight(latest.weight, 'LB', prefs.weight_unit)
-    const convertedPrev = prev ? convertWeight(prev.weight, 'LB', prefs.weight_unit) : null
+    if (!entries.length) return null
+
+    const latest = entries[0]
+    // Second-most-recent entry for trend comparison (entries are sorted desc).
+    const prev = entries.length > 1 ? entries[1] : undefined
+
+    const latestUnit: 'LB' | 'KG' = (latest.weight_unit as 'LB' | 'KG') ?? 'LB'
+    const convertedLatest = convertWeight(latest.weight!, latestUnit, prefs.weight_unit)
+    const convertedPrev = prev && prev.weight != null
+      ? convertWeight(prev.weight!, (prev.weight_unit as 'LB' | 'KG') ?? 'LB', prefs.weight_unit)
+      : null
 
     return {
       displayWeight: convertedLatest,
-      trendUp:
-        convertedPrev != null && convertedLatest > convertedPrev
-          ? true
-          : false,
+      trendUp: convertedPrev != null && convertedLatest > convertedPrev,
     }
   }, [weightHistory, isCardio, prefs.weight_unit])
 
