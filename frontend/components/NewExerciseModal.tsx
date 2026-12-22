@@ -3,53 +3,53 @@
  * Fields: name (required), tags (comma-separated).
  */
 
-"use client";
+'use client'
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react'
 
 interface NewExerciseModalProps {
-  onClose: () => void;
-  onSubmit: (name: string, tags: string[]) => void;
+  onClose: () => void
+  onSubmit: (name: string, tags: string[]) => void
 }
 
 export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
-  const [name, setName] = useState("");
-  const [tagInput, setTagInput] = useState("");
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const [name, setName] = useState('')
+  const [tagInput, setTagInput] = useState('')
+  const overlayRef = useRef<HTMLDivElement>(null)
 
   // Focus the name input on mount
   useEffect(() => {
-    document.getElementById("exercise-name-input")?.focus();
-  }, []);
+    document.getElementById('exercise-name-input')?.focus()
+  }, [])
 
   // ESC key closes the modal (document-level listener since the div isn't focusable)
   useEffect(() => {
     function handleKeydown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === 'Escape') onClose()
     }
-    document.addEventListener("keydown", handleKeydown);
-    return () => document.removeEventListener("keydown", handleKeydown);
-  }, [onClose]);
+    document.addEventListener('keydown', handleKeydown)
+    return () => document.removeEventListener('keydown', handleKeydown)
+  }, [onClose])
 
   function handleOverlayClick(e: React.MouseEvent) {
-    if (e.target === overlayRef.current) onClose();
+    if (e.target === overlayRef.current) onClose()
   }
 
   function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) return;
+    e.preventDefault()
+    const trimmed = name.trim()
+    if (!trimmed) return
     const tags = tagInput
-      .split(",")
+      .split(',')
       .map((t) => t.trim())
-      .filter(Boolean);
-    onSubmit(trimmed, tags);
+      .filter(Boolean)
+    onSubmit(trimmed, tags)
   }
 
   const tags = tagInput
-    .split(",")
+    .split(',')
     .map((t) => t.trim())
-    .filter(Boolean);
+    .filter(Boolean)
 
   return (
     <div
@@ -66,7 +66,10 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
           <div>
-            <label htmlFor="exercise-name-input" className="mb-1 block text-sm font-medium text-fourth">
+            <label
+              htmlFor="exercise-name-input"
+              className="mb-1 block text-sm font-medium text-fourth"
+            >
               Exercise Name
             </label>
             <input
@@ -82,7 +85,10 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
 
           {/* Tags */}
           <div>
-            <label htmlFor="exercise-tags-input" className="mb-1 block text-sm font-medium text-fourth">
+            <label
+              htmlFor="exercise-tags-input"
+              className="mb-1 block text-sm font-medium text-fourth"
+            >
               Tags (comma-separated)
             </label>
             <input
@@ -96,7 +102,10 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
             {tags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {tags.map((tag, i) => (
-                  <span key={i} className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary">
+                  <span
+                    key={i}
+                    className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary"
+                  >
                     {tag}
                   </span>
                 ))}
@@ -124,5 +133,5 @@ export function NewExerciseModal({ onClose, onSubmit }: NewExerciseModalProps) {
         </form>
       </div>
     </div>
-  );
+  )
 }

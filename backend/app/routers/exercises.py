@@ -8,10 +8,10 @@ from ..deps import get_current_user, get_db
 from ..schemas.exercise import ExerciseCreate, ExerciseRead
 from ..models.exercise import Exercise
 
-router = APIRouter(prefix="/api/exercises", tags=["exercises"])
+router = APIRouter(prefix='/api/exercises', tags=['exercises'])
 
 
-@router.post("", response_model=ExerciseRead, status_code=status.HTTP_201_CREATED)
+@router.post('', response_model=ExerciseRead, status_code=status.HTTP_201_CREATED)
 def create_exercise_endpoint(
     body: ExerciseCreate,
     current_user_id: str = Depends(get_current_user),
@@ -22,12 +22,12 @@ def create_exercise_endpoint(
     if result is None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="An exercise with that name already exists for your account",
+            detail='An exercise with that name already exists for your account',
         )
     return result
 
 
-@router.get("", response_model=list[ExerciseRead])
+@router.get('', response_model=list[ExerciseRead])
 def list_exercises(
     current_user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db),

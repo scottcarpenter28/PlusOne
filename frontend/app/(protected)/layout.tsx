@@ -1,9 +1,15 @@
+import { Header } from '@/components/Header'
+
 /**
  * Protected-layout guard.
- * Always renders {children} so Next.js instant-navigation validation works.
- * Individual pages handle their own auth checks with Suspense boundaries.
+ * Renders a shared header + {children} so all protected pages get consistent chrome.
  */
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <div className="flex min-h-screen flex-col bg-third">
+      <Header />
+      <main className="flex-1">{children}</main>
+    </div>
+  )
 }

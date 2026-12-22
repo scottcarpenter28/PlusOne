@@ -2,17 +2,17 @@
  * Placeholder — redirects to the real dashboard.
  */
 
-"use client";
+'use client'
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function PlaceholderPage() {
-  const router = useRouter();
+  const router = useRouter()
 
   useEffect(() => {
-    router.push("/dashboard");
-  }, [router]);
+    router.push('/dashboard')
+  }, [router])
 
   return (
     <div className="flex min-h-screen items-center justify-center">
@@ -21,5 +21,5 @@ export default function PlaceholderPage() {
         <p className="text-fourth">Loading dashboard…</p>
       </div>
     </div>
-  );
+  )
 }

@@ -1,35 +1,35 @@
-"use client";
+'use client'
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth";
+import { useState, type FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/lib/auth'
 
 /**
  * B8 — Login page.
  * Navy background, centered card form, light input fields.
  */
 export default function LoginPage() {
-  const router = useRouter();
-  const { login, loading: authLoading } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const router = useRouter()
+  const { login, loading: authLoading } = useAuth()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(ev: FormEvent) {
-    ev.preventDefault();
-    setError(null);
-    setSubmitting(true);
+    ev.preventDefault()
+    setError(null)
+    setSubmitting(true)
 
     try {
-      await login(email, password);
+      await login(email, password)
       // After login, check whether the user has a profile yet
-      const hasProfile = await checkProfileExists();
-      router.push(hasProfile ? "/dashboard" : "/profile/create");
+      const hasProfile = await checkProfileExists()
+      router.push(hasProfile ? '/dashboard' : '/profile/create')
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : 'Login failed')
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
   }
 
@@ -76,9 +76,7 @@ export default function LoginPage() {
 
           {/* Error message */}
           {error && (
-            <p className="rounded-lg bg-red-900/30 px-3 py-2 text-sm text-red-400">
-              {error}
-            </p>
+            <p className="rounded-lg bg-red-900/30 px-3 py-2 text-sm text-red-400">{error}</p>
           )}
 
           {/* Submit */}
@@ -87,31 +85,31 @@ export default function LoginPage() {
             disabled={submitting || authLoading}
             className="w-full rounded-full bg-primary px-8 py-3 text-base font-medium text-secondary hover:bg-fourth transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? "Processing…" : "Sign in"}
+            {submitting ? 'Processing…' : 'Sign in'}
           </button>
         </form>
 
         {/* Link to register */}
         <p className="text-center text-sm text-fourth">
-          Don&apos;t have an account?{" "}
+          Don&apos;t have an account?{' '}
           <a href="/register" className="font-medium text-primary hover:underline">
             Create one
           </a>
         </p>
       </div>
     </div>
-  );
+  )
 }
 
 /** Check whether the authenticated user already has a profile saved. */
 async function checkProfileExists(): Promise<boolean> {
-  const token = sessionStorage.getItem("fitness-tracker-token");
-  if (!token) return false;
+  const token = sessionStorage.getItem('fitness-tracker-token')
+  if (!token) return false
 
-  const res = await fetch("/api/user/profile", {
+  const res = await fetch('/api/user/profile', {
     headers: { Authorization: `Bearer ${token}` },
-  });
+  })
 
   // 200 means a profile row exists; 401/403 means session is bad
-  return res.status === 200;
+  return res.status === 200
 }

@@ -11,7 +11,7 @@ from . import Base
 
 
 class Exercise(Base):
-    __tablename__ = "exercises"
+    __tablename__ = 'exercises'
 
     id = Column(
         PGUUID(as_uuid=True),
@@ -20,16 +20,16 @@ class Exercise(Base):
     )
     user_id = Column(
         PGUUID(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
+        ForeignKey('users.id', ondelete='CASCADE'),
         nullable=False,
         index=True,
     )
     name = Column(String(500), nullable=False)
-    tags = Column(JSONB, nullable=False, server_default="[]")
+    tags = Column(JSONB, nullable=False, server_default='[]')
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
     )
 
-    records = relationship("ExerciseRecord", back_populates="exercise", lazy="dynamic")
+    records = relationship('ExerciseRecord', back_populates='exercise', lazy='dynamic')

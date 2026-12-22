@@ -5,8 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-
 # -- User schemas --
+
 
 class UserCreate(BaseModel):
     email: str
@@ -22,6 +22,7 @@ class UserRead(BaseModel):
 
 
 # -- Profile schemas --
+
 
 class ProfileUpdate(BaseModel):
     weight_unit: str | None = None

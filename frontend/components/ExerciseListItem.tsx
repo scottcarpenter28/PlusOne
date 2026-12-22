@@ -2,14 +2,14 @@
  * Compact list item for the sidebar exercise list.
  */
 
-"use client";
+'use client'
 
-import Link from "next/link";
-import type { Exercise } from "@/lib/types";
+import Link from 'next/link'
+import type { Exercise } from '@/lib/types'
 
 interface ExerciseListItemProps {
-  exercise: Exercise;
-  isActive: boolean;
+  exercise: Exercise
+  isActive: boolean
 }
 
 export function ExerciseListItem({ exercise, isActive }: ExerciseListItemProps) {
@@ -18,14 +18,14 @@ export function ExerciseListItem({ exercise, isActive }: ExerciseListItemProps) 
       href={`/exercises/${exercise.id}`}
       className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all ${
         isActive
-          ? "bg-primary/10 font-medium text-primary"
-          : "text-four hover:bg-primary/5 hover:text-primary"
+          ? 'bg-primary/10 font-medium text-primary'
+          : 'text-four hover:bg-primary/5 hover:text-primary'
       }`}
     >
       {/* Left accent bar */}
       <span
         className={`h-3 w-0.5 shrink-0 rounded-full transition-all ${
-          isActive ? "bg-fourth" : "bg-transparent group-hover:bg-fourth/40"
+          isActive ? 'bg-fourth' : 'bg-transparent group-hover:bg-fourth/40'
         }`}
       />
 
@@ -39,5 +39,5 @@ export function ExerciseListItem({ exercise, isActive }: ExerciseListItemProps) 
         </span>
       )}
     </Link>
-  );
+  )
 }

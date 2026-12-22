@@ -4,27 +4,27 @@
  * to the exercise detail page at `/exercises/[id]`.
  */
 
-"use client";
+'use client'
 
-import Link from "next/link";
-import { MiniChart } from "./MiniChart";
+import Link from 'next/link'
+import { MiniChart } from './MiniChart'
 
 interface ExerciseCardProps {
-  id: string;
-  name: string;
-  tags?: string[];
-  weightHistory?: { date: string; weight: number }[];
+  id: string
+  name: string
+  tags?: string[]
+  weightHistory?: { date: string; weight: number }[]
 }
 
 export function ExerciseCard({ id, name, tags, weightHistory }: ExerciseCardProps) {
   const latestWeight = weightHistory?.length
     ? weightHistory[weightHistory.length - 1].weight
-    : undefined;
+    : undefined
   const trendUp =
     weightHistory && weightHistory.length >= 2
       ? weightHistory[weightHistory.length - 1].weight >
         weightHistory[weightHistory.length - 2].weight
-      : false;
+      : false
 
   return (
     <Link
@@ -37,12 +37,17 @@ export function ExerciseCard({ id, name, tags, weightHistory }: ExerciseCardProp
         </h3>
         {latestWeight != null && (
           <span
-            className={`ml-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-sm ${trendUp ? "bg-green-900/40 text-green-400" : "bg-primary/10 text-fourth"}`}
+            className={`ml-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-sm ${trendUp ? 'bg-green-900/40 text-green-400' : 'bg-primary/10 text-fourth'}`}
           >
             {latestWeight.toLocaleString()}
             {trendUp && (
               <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 15l7-7 7 7"
+                />
               </svg>
             )}
           </span>
@@ -68,5 +73,5 @@ export function ExerciseCard({ id, name, tags, weightHistory }: ExerciseCardProp
         <MiniChart data={[]} strokeColor="#9BA4B5" height={80} />
       )}
     </Link>
-  );
+  )
 }

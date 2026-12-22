@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from .config import settings
 from .security import decode_access_token
 
-
 # Lazy engine initialization (avoids issues if config changes)
 _engine = None
 
@@ -45,6 +44,6 @@ def get_current_user(
     if payload is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token",
+            detail='Invalid or expired token',
         )
     return payload

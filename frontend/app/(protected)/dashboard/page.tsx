@@ -2,76 +2,76 @@
  * Dashboard — exercise list page with cards grid and "Add Exercise" modal trigger.
  */
 
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { getAccessToken } from "@/lib/auth";
-import { NewExerciseModal } from "@/components/NewExerciseModal";
-import { ExerciseCard } from "@/components/ExerciseCard";
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { getAccessToken } from '@/lib/auth'
+import { NewExerciseModal } from '@/components/NewExerciseModal'
+import { ExerciseCard } from '@/components/ExerciseCard'
 
 interface ExerciseItem {
-  id: string;
-  name: string;
-  tags?: string[];
-  created_at: string;
+  id: string
+  name: string
+  tags?: string[]
+  created_at: string
 }
 
 export default function DashboardPage() {
-  const router = useRouter();
+  const router = useRouter()
 
-  const [exercises, setExercises] = useState<ExerciseItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [creationError, setCreationError] = useState<string | null>(null);
+  const [exercises, setExercises] = useState<ExerciseItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [creationError, setCreationError] = useState<string | null>(null)
 
   useEffect(() => {
-    const token = getAccessToken();
+    const token = getAccessToken()
     if (!token) {
-      router.push("/login");
-      return;
+      router.push('/login')
+      return
     }
 
     async function loadExercises() {
       try {
-        const res = await fetch("/api/exercises", {
+        const res = await fetch('/api/exercises', {
           headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error(`Failed to load exercises: ${res.status}`);
-        setExercises((await res.json()) as ExerciseItem[]);
+        })
+        if (!res.ok) throw new Error(`Failed to load exercises: ${res.status}`)
+        setExercises((await res.json()) as ExerciseItem[])
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Unknown error");
+        setError(err instanceof Error ? err.message : 'Unknown error')
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
     }
 
-    loadExercises();
-  }, [router]);
+    loadExercises()
+  }, [router])
 
   function handleAddExercise(name: string, tags: string[]) {
-    const token = getAccessToken();
-    if (!token) return;
+    const token = getAccessToken()
+    if (!token) return
 
-    fetch("/api/exercises", {
-      method: "POST",
+    fetch('/api/exercises', {
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({ name, tags }),
     })
       .then(async (res) => {
-        if (!res.ok) throw new Error("Failed to create exercise");
-        const created = await res.json();
-        setExercises((prev) => [created, ...prev]);
-        setModalOpen(false);
+        if (!res.ok) throw new Error('Failed to create exercise')
+        const created = await res.json()
+        setExercises((prev) => [created, ...prev])
+        setModalOpen(false)
       })
       .catch((err) => {
-        setCreationError(err instanceof Error ? err.message : "Unknown error");
-        setTimeout(() => setCreationError(null), 4000);
-      });
+        setCreationError(err instanceof Error ? err.message : 'Unknown error')
+        setTimeout(() => setCreationError(null), 4000)
+      })
   }
 
   if (loading) {
@@ -82,7 +82,7 @@ export default function DashboardPage() {
           <p className="text-fourth">Loading exercises…</p>
         </div>
       </div>
-    );
+    )
   }
 
   if (error) {
@@ -93,7 +93,7 @@ export default function DashboardPage() {
           <p className="text-fourth/70 text-sm">{error}</p>
         </div>
       </div>
-    );
+    )
   }
 
   if (exercises.length === 0) {
@@ -102,20 +102,26 @@ export default function DashboardPage() {
         <div className="w-full max-w-lg space-y-6 text-center">
           <h1 className="text-4xl font-bold tracking-tight text-primary">Your Exercises</h1>
           <p className="text-lg text-fourth">
-            Track your workouts and monitor progress over time. Start by adding your first exercise below.
+            Track your workouts and monitor progress over time. Start by adding your first exercise
+            below.
           </p>
           <button
             onClick={() => setModalOpen(true)}
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-third transition-colors hover:bg-fourth"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 4v16m8-8H4"
+              />
             </svg>
             Add Exercise
           </button>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -159,5 +165,5 @@ export default function DashboardPage() {
         <NewExerciseModal onClose={() => setModalOpen(false)} onSubmit={handleAddExercise} />
       )}
     </div>
-  );
+  )
 }

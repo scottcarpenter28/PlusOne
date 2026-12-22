@@ -3,24 +3,24 @@
  * Renders an area chart (~80px tall) from `{ date, weight }` data points.
  */
 
-"use client";
+'use client'
 
-import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer } from 'recharts'
 
 interface MiniChartProps {
   /** Data points sorted chronologically (oldest first). */
-  data: { date: string; weight: number }[];
-  strokeColor?: string;
-  fillColor?: string;
-  height?: number;
-  paddingY?: number;
+  data: { date: string; weight: number }[]
+  strokeColor?: string
+  fillColor?: string
+  height?: number
+  paddingY?: number
 }
 
 const DEFAULTS = {
-  stroke: "#9BA4B5",
-  fill: "#F1F6F9",
+  stroke: '#9BA4B5',
+  fill: '#F1F6F9',
   height: 80,
-};
+}
 
 export function MiniChart({
   data,
@@ -31,13 +31,10 @@ export function MiniChart({
 }: MiniChartProps) {
   if (!data?.length) {
     return (
-      <div
-        className="flex items-center justify-center text-sm text-fourth/60"
-        style={{ height }}
-      >
+      <div className="flex items-center justify-center text-sm text-fourth/60" style={{ height }}>
         No data
       </div>
-    );
+    )
   }
 
   return (
@@ -50,7 +47,7 @@ export function MiniChart({
           </linearGradient>
         </defs>
         <XAxis dataKey="date" hide />
-        <YAxis domain={["auto", "auto"]} hide />
+        <YAxis domain={['auto', 'auto']} hide />
         <Area
           type="monotone"
           dataKey="weight"
@@ -61,5 +58,5 @@ export function MiniChart({
         />
       </AreaChart>
     </ResponsiveContainer>
-  );
+  )
 }

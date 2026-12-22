@@ -12,7 +12,7 @@ from .user import DistanceUnit, WeightUnit
 
 
 class ExerciseRecord(Base):
-    __tablename__ = "exercise_records"
+    __tablename__ = 'exercise_records'
 
     id = Column(
         PGUUID(as_uuid=True),
@@ -21,13 +21,13 @@ class ExerciseRecord(Base):
     )
     exercise_id = Column(
         PGUUID(as_uuid=True),
-        ForeignKey("exercises.id", ondelete="CASCADE"),
+        ForeignKey('exercises.id', ondelete='CASCADE'),
         nullable=False,
         index=True,
     )
     user_id = Column(
         PGUUID(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
+        ForeignKey('users.id', ondelete='CASCADE'),
         nullable=False,
         index=True,
     )
@@ -37,13 +37,13 @@ class ExerciseRecord(Base):
         nullable=False,
     )
     weight_unit_used = Column(
-        PGEnum(WeightUnit.LB.value, WeightUnit.KG.value, name="weightunit", native_enum=True),
+        PGEnum(WeightUnit.LB.value, WeightUnit.KG.value, name='weightunit', native_enum=True),
         nullable=False,
     )
     distance_unit_used = Column(
-        PGEnum(DistanceUnit.MI.value, DistanceUnit.KM.value, name="distanceunit", native_enum=True),
+        PGEnum(DistanceUnit.MI.value, DistanceUnit.KM.value, name='distanceunit', native_enum=True),
         nullable=True,
     )
     sets = Column(JSONB, nullable=False)
 
-    exercise = relationship("Exercise", back_populates="records")
+    exercise = relationship('Exercise', back_populates='records')

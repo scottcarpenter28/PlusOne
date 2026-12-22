@@ -26,12 +26,7 @@ def get_all(
     limit: int = 100,
 ) -> list:
     """Return a paginated list of ORM records."""
-    return (
-        session.query(model)
-        .offset(offset)
-        .limit(limit)
-        .all()
-    )
+    return session.query(model).offset(offset).limit(limit).all()
 
 
 def get_by_id(
@@ -58,9 +53,7 @@ def create_exercise(
 
     # Enforce unique (user_id, name) — duplicate rejection per user
     existing = (
-        session.query(Exercise)
-        .filter(Exercise.user_id == user_id, Exercise.name == name)
-        .first()
+        session.query(Exercise).filter(Exercise.user_id == user_id, Exercise.name == name).first()
     )
     if existing:
         return None  # signal duplicate

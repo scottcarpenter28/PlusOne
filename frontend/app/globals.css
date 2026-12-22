@@ -1,10 +1,10 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme inline {
-  --color-primary: #F1F6F9;
+  --color-primary: #f1f6f9;
   --color-secondary: #394867;
-  --color-third: #212A3E;
-  --color-fourth: #9BA4B5;
+  --color-third: #212a3e;
+  --color-fourth: #9ba4b5;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -12,7 +12,12 @@
 
 /* Toast animation */
 @keyframes toast-in {
-  from { opacity: 0; transform: translateX(1rem); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
-

@@ -15,8 +15,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    "postgresql+psycopg2://postgres:postgres@localhost:5432/fitness_tracker_test",
+    'TEST_DATABASE_URL',
+    'postgresql+psycopg2://postgres:postgres@localhost:5432/fitness_tracker_test',
 )
 
 _engine = create_engine(DATABASE_URL)
@@ -25,7 +25,7 @@ _engine = create_engine(DATABASE_URL)
 # -- run alembic migrations once per test session --
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope='session')
 def _run_alembic():
     """Run all migrations against the test database, once."""
     import sys
@@ -38,9 +38,9 @@ def _run_alembic():
         from alembic.config import Config
         from alembic import command as alembic_command
 
-        alembic_cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
-        alembic_cfg.set_main_option("sqlalchemy.url", DATABASE_URL)
-        alembic_command.upgrade(alembic_cfg, "head")
+        alembic_cfg = Config(str(Path(__file__).resolve().parent.parent / 'alembic.ini'))
+        alembic_cfg.set_main_option('sqlalchemy.url', DATABASE_URL)
+        alembic_command.upgrade(alembic_cfg, 'head')
     finally:
         sys.path = bak
 
@@ -72,8 +72,8 @@ def test_user(db):
 
     user = User(
         id=uid,
-        email=f"test-{uid}@example.com",
-        hashed_password="hashed-not-used-in-tests",
+        email=f'test-{uid}@example.com',
+        hashed_password='hashed-not-used-in-tests',
     )
     db.add(user)
     db.commit()
@@ -81,8 +81,8 @@ def test_user(db):
 
     profile = UserProfile(
         user_id=user.id,
-        weight_unit="LB",
-        distance_unit="MI",
+        weight_unit='LB',
+        distance_unit='MI',
     )
     db.add(profile)
     db.commit()
@@ -124,14 +124,14 @@ def auth_headers(db):
     """Generate a valid Bearer token for a random user ID."""
     user_id = str(_uuid.uuid4())
     token = _token_for(user_id)
-    return {"Authorization": f"Bearer {token}"}
+    return {'Authorization': f'Bearer {token}'}
 
 
 @pytest.fixture()
 def test_user_auth(client, test_user):
     """Auth headers for the real test-user (FK constraint satisfied)."""
     token = _token_for(test_user)
-    return {"Authorization": f"Bearer {token}"}
+    return {'Authorization': f'Bearer {token}'}
 
 
 # -- convenience: create an exercise row in the test DB --
@@ -154,9 +154,10 @@ def create_exercise(db, test_user):
         db.commit()
         db.refresh(ex)
         return {
-            "id": str(ex.id),
-            "user_id": str(ex.user_id),
-            "name": ex.name,
-            "tags": list(ex.tags) if ex.tags else [],
+            'id': str(ex.id),
+            'user_id': str(ex.user_id),
+            'name': ex.name,
+            'tags': list(ex.tags) if ex.tags else [],
         }
+
     return _factory

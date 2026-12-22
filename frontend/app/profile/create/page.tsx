@@ -2,49 +2,49 @@
  * B9 — Profile creation page for new users.
  * Collects weight and distance unit preferences, then redirects to the WIP page.
  */
-"use client";
+'use client'
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { getAccessToken } from "@/lib/auth";
+import { useState, type FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
+import { getAccessToken } from '@/lib/auth'
 
 export default function ProfileCreatePage() {
-  const router = useRouter();
-  const [weightUnit, setWeightUnit] = useState("LB");
-  const [distanceUnit, setDistanceUnit] = useState("MI");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter()
+  const [weightUnit, setWeightUnit] = useState('LB')
+  const [distanceUnit, setDistanceUnit] = useState('MI')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(ev: FormEvent) {
-    ev.preventDefault();
-    setError(null);
-    setSaving(true);
+    ev.preventDefault()
+    setError(null)
+    setSaving(true)
 
     try {
-      const token = getAccessToken();
+      const token = getAccessToken()
       if (!token) {
-        router.push("/login");
-        return;
+        router.push('/login')
+        return
       }
 
-      const res = await fetch("/api/user/profile", {
-        method: "POST",
+      const res = await fetch('/api/user/profile', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ weight_unit: weightUnit, distance_unit: distanceUnit }),
-      });
+      })
 
       if (!res.ok) {
-        throw new Error("Failed to save profile");
+        throw new Error('Failed to save profile')
       }
 
-      router.push("/dashboard");
+      router.push('/dashboard')
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
   }
 
@@ -65,13 +65,13 @@ export default function ProfileCreatePage() {
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-fourth">Weight unit</legend>
             <div className="flex gap-4">
-              {(["LB", "KG"] as const).map((unit) => (
+              {(['LB', 'KG'] as const).map((unit) => (
                 <label
                   key={unit}
                   className={`flex flex-1 cursor-pointer items-center justify-center rounded-lg border px-4 py-3 text-sm font-medium transition ${
                     weightUnit === unit
-                      ? "border-fourth bg-fourth/20 text-primary"
-                      : "border-primary/30 bg-transparent text-fourth hover:border-primary/60"
+                      ? 'border-fourth bg-fourth/20 text-primary'
+                      : 'border-primary/30 bg-transparent text-fourth hover:border-primary/60'
                   }`}
                 >
                   <input
@@ -92,13 +92,13 @@ export default function ProfileCreatePage() {
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-fourth">Distance unit</legend>
             <div className="flex gap-4">
-              {(["MI", "KM"] as const).map((unit) => (
+              {(['MI', 'KM'] as const).map((unit) => (
                 <label
                   key={unit}
                   className={`flex flex-1 cursor-pointer items-center justify-center rounded-lg border px-4 py-3 text-sm font-medium transition ${
                     distanceUnit === unit
-                      ? "border-fourth bg-fourth/20 text-primary"
-                      : "border-primary/30 bg-transparent text-fourth hover:border-primary/60"
+                      ? 'border-fourth bg-fourth/20 text-primary'
+                      : 'border-primary/30 bg-transparent text-fourth hover:border-primary/60'
                   }`}
                 >
                   <input
@@ -117,9 +117,7 @@ export default function ProfileCreatePage() {
 
           {/* Error message */}
           {error && (
-            <p className="rounded-lg bg-red-900/30 px-3 py-2 text-sm text-red-400">
-              {error}
-            </p>
+            <p className="rounded-lg bg-red-900/30 px-3 py-2 text-sm text-red-400">{error}</p>
           )}
 
           {/* Submit */}
@@ -128,18 +126,18 @@ export default function ProfileCreatePage() {
             disabled={saving}
             className="w-full rounded-full bg-primary px-8 py-3 text-base font-medium text-secondary hover:bg-fourth transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save & continue"}
+            {saving ? 'Saving…' : 'Save & continue'}
           </button>
         </form>
 
         {/* Link to register */}
         <p className="text-center text-sm text-fourth">
-          Need an account?{" "}
+          Need an account?{' '}
           <a href="/register" className="font-medium text-primary hover:underline">
             Create one
           </a>
         </p>
       </div>
     </div>
-  );
+  )
 }

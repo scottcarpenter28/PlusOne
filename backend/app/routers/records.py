@@ -19,19 +19,19 @@ from ..schemas.record import (
 
 # Cards that signal cardio-related exercises for distance validation
 CARDIO_TAGS = {
-    "cardio",
-    "running",
-    "cycling",
-    "walking",
-    "swimming",
-    "row",
-    "rowing",
-    "hiking",
+    'cardio',
+    'running',
+    'cycling',
+    'walking',
+    'swimming',
+    'row',
+    'rowing',
+    'hiking',
 }
 
 router = APIRouter(
-    prefix="/api/exercises/{exercise_id}/records",
-    tags=["records"],
+    prefix='/api/exercises/{exercise_id}/records',
+    tags=['records'],
 )
 
 
@@ -44,8 +44,9 @@ def _find_cardio(exercise: Exercise) -> bool:
 #  POST                                                               #
 # ------------------------------------------------------------------ #
 
+
 @router.post(
-    "",
+    '',
     response_model=RecordRead,
     status_code=status.HTTP_201_CREATED,
 )
@@ -62,12 +63,12 @@ def create_record_endpoint(
     if not exercise:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Exercise not found",
+            detail='Exercise not found',
         )
     if str(exercise.user_id) != current_user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not own this exercise",
+            detail='You do not own this exercise',
         )
 
     # --- cardio tag → distance required; non-cardio → distance must be null ---
@@ -75,12 +76,12 @@ def create_record_endpoint(
     if is_cardio and body.distance_unit_used is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Distance unit is required for cardio exercises",
+            detail='Distance unit is required for cardio exercises',
         )
     if not is_cardio and body.distance_unit_used is not None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Distance unit should not be set for non-cardio exercises",
+            detail='Distance unit should not be set for non-cardio exercises',
         )
 
     record = ExerciseRecord(
@@ -103,8 +104,9 @@ def create_record_endpoint(
 #  GET                                                                #
 # ------------------------------------------------------------------ #
 
+
 @router.get(
-    "",
+    '',
     response_model=PaginatedRecords,
 )
 def list_records(
@@ -121,7 +123,7 @@ def list_records(
     if not exercise:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Exercise not found",
+            detail='Exercise not found',
         )
 
     # --- belt-and-suspenders: ensure records are for current user ---
@@ -151,11 +153,11 @@ def list_records(
     links: dict | None = None
     if offset + limit < total:
         links = {
-            "next": f"?offset={offset + limit}&limit={limit}",
+            'next': f'?offset={offset + limit}&limit={limit}',
         }
     if offset > 0:
         prev_offset = max(0, offset - limit)
-        links.setdefault("prev", f"?offset={prev_offset}&limit={limit}")  # type: ignore[union-attr]
+        links.setdefault('prev', f'?offset={prev_offset}&limit={limit}')  # type: ignore[union-attr]
 
     return PaginatedRecords(
         items=[_to_read(r) for r in records],
@@ -175,7 +177,7 @@ def _to_read(record: ExerciseRecord) -> RecordRead:
         id=record.id,
         exercise_id=record.exercise_id,
         user_id=record.user_id,
-        exercise_name=record.exercise.name if record.exercise else "",
+        exercise_name=record.exercise.name if record.exercise else '',
         recorded_at=record.recorded_at,
         weight_unit_used=record.weight_unit_used,
         distance_unit_used=record.distance_unit_used,
