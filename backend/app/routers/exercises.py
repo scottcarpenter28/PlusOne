@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session
 
 from ..crud import create_exercise, get_exercises_for_user
 from ..deps import get_current_user, get_db
-from ..schemas.exercise import ExerciseCreate, ExerciseRead
+from ..schemas.exercise import ExerciseCreate, ExerciseRead, ExerciseListItem
 from ..models.exercise import Exercise
+from ..models.record import ExerciseRecord
 
 router = APIRouter(prefix='/api/exercises', tags=['exercises'])
 
@@ -27,11 +28,40 @@ def create_exercise_endpoint(
     return result
 
 
-@router.get('', response_model=list[ExerciseRead])
+@router.get('', response_model=list[ExerciseListItem])
 def list_exercises(
     current_user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Return all exercises for the authenticated user, newest first."""
+    """Return all exercises for the authenticated user, newest first, with recent record summary."""
     items = get_exercises_for_user(db, current_user_id)
-    return items
+
+    result = []
+    for exercise in items:
+        # Fetch last 30 records ordered by date descending
+        recent_records = (
+            db.query(ExerciseRecord)
+            .filter(
+                ExerciseRecord.exercise_id == exercise.id,
+            )
+            .order_by(ExerciseRecord.recorded_at.desc())
+            .limit(30)
+            .all()
+        )
+
+        result.append({
+            'id': exercise.id,
+            'user_id': exercise.user_id,
+            'name': exercise.name,
+            'tags': exercise.tags,
+            'created_at': exercise.created_at,
+            'recent_records': [
+                {
+                    'date': rec.recorded_at.strftime('%Y-%m-%d'),
+                    'weight': (max((s['weight'] for s in rec.sets), default=None)),
+                }
+                for rec in recent_records
+            ],
+        })
+
+    return result

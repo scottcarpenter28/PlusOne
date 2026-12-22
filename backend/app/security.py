@@ -1,6 +1,7 @@
 """JWT utilities: token creation, verification."""
 
 from datetime import datetime, timedelta
+import secrets
 from typing import Any
 
 from jose import jwt
@@ -40,3 +41,23 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
+
+
+# ---- Refresh token helpers ----
+
+REFRESH_TOKEN_EXPIRE_DAYS = 7
+
+
+def generate_refresh_token() -> str:
+    """Generate a cryptographically secure random refresh token."""
+    return secrets.token_hex(32)
+
+
+def hash_refresh_token(token: str) -> str:
+    """Hash a refresh token for safe storage in the database."""
+    return pwd_context.hash(token)
+
+
+def verify_refresh_token(stored_hash: str, plain_token: str) -> bool:
+    """Verify a refresh token against its stored hash."""
+    return pwd_context.verify(plain_token, stored_hash)

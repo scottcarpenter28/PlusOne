@@ -10,11 +10,17 @@ import { getAccessToken } from '@/lib/auth'
 import { NewExerciseModal } from '@/components/NewExerciseModal'
 import { ExerciseCard } from '@/components/ExerciseCard'
 
+interface RecentRecord {
+  date: string
+  weight: number | null
+}
+
 interface ExerciseItem {
   id: string
   name: string
   tags?: string[]
   created_at: string
+  recent_records: RecentRecord[]
 }
 
 export default function DashboardPage() {
@@ -148,7 +154,7 @@ export default function DashboardPage() {
             id={exercise.id}
             name={exercise.name}
             tags={exercise.tags}
-            weightHistory={[]}
+            weightHistory={exercise.recent_records}
           />
         ))}
       </div>

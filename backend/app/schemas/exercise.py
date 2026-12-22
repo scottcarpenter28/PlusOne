@@ -1,6 +1,7 @@
 """Pydantic schemas for Exercise."""
 
 from datetime import datetime
+from typing import List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -13,6 +14,13 @@ class ExerciseCreate(BaseModel):
     tags: list[str] = []
 
 
+class RecentRecord(BaseModel):
+    """Single record snapshot for inline card charts."""
+
+    date: str
+    weight: Optional[float]
+
+
 class ExerciseRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -21,3 +29,14 @@ class ExerciseRead(BaseModel):
     name: str
     tags: list[str]
     created_at: datetime
+
+
+class ExerciseListItem(BaseModel):
+    """Exercise with a small recent-records summary for dashboard cards."""
+
+    id: UUID
+    user_id: UUID
+    name: str
+    tags: list[str]
+    created_at: datetime
+    recent_records: List[RecentRecord] = []

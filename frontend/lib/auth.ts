@@ -6,9 +6,10 @@
 import { useState, useEffect, useCallback } from 'react'
 
 const TOKEN_KEY = 'fitness-tracker-token'
+const REFRESH_TOKEN_KEY = 'fitness-tracker-refresh'
 const USER_KEY = 'fitness-tracker-user'
 
-// ---- Token storage (memory + cookies) ----
+// ---- Token storage ----
 
 export function getAccessToken(): string | null {
   if (typeof window === 'undefined') return null
@@ -20,15 +21,51 @@ export function storeToken(token: string): void {
   sessionStorage.setItem(TOKEN_KEY, token)
 }
 
+export function getRefreshToken(): string | null {
+  if (typeof window === 'undefined') return null
+  return sessionStorage.getItem(REFRESH_TOKEN_KEY)
+}
+
+export function storeRefreshToken(token: string): void {
+  if (typeof window === 'undefined') return
+  sessionStorage.setItem(REFRESH_TOKEN_KEY, token)
+}
+
 export function clearToken(): void {
   if (typeof window === 'undefined') return
   sessionStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY)
   sessionStorage.removeItem(USER_KEY)
 }
 
 // ---- Authenticated fetch wrapper ----
 
-// ---- Authenticated fetch wrapper (uses /api proxy via Next.js rewrites) ----
+// Track whether we're already refreshing to avoid duplicate requests
+let isRefreshing = false
+interface QueuedItem {
+  resolve: (value: Response) => void
+  reject: (error: Error) => void
+  path: string
+  options: RequestInit | undefined
+}
+let failedQueue: QueuedItem[] = []
+
+function processQueue(error: Error | null, token: string | null = null): void {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error)
+    } else if (token && prom.options) {
+      const headers: Record<string, string> = { ...(prom.options.headers as Record<string, string> || {}) }
+      headers['Authorization'] = `Bearer ${token}`
+      fetchAuthenticated(prom.path, { ...prom.options, headers }).then(prom.resolve).catch(prom.reject)
+    } else if (token) {
+      const headers: Record<string, string> = {}
+      headers['Authorization'] = `Bearer ${token}`
+      fetchAuthenticated(prom.path, { headers }).then(prom.resolve).catch(prom.reject)
+    }
+  })
+  failedQueue = []
+}
 
 async function fetchAuthenticated(path: string, options: RequestInit = {}): Promise<Response> {
   const token = getAccessToken()
@@ -45,7 +82,48 @@ async function fetchAuthenticated(path: string, options: RequestInit = {}): Prom
     headers['Content-Type'] = 'application/json'
   }
 
-  return fetch(path, { ...options, headers })
+  const res = await fetch(path, { ...options, headers })
+
+  // If 401 and we have a refresh token, try to refresh
+  if (res.status === 401 && getRefreshToken()) {
+    // If someone else is already refreshing, queue this request
+    if (!isRefreshing) {
+      isRefreshing = true
+
+      const refreshTokenValue = getRefreshToken()
+      try {
+        const refreshRes = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refreshTokenValue }),
+        })
+
+        if (!refreshRes.ok) throw new Error('Refresh failed')
+
+        const data = await refreshRes.json() as { access_token: string; refresh_token: string }
+
+        storeToken(data.access_token)
+        storeRefreshToken(data.refresh_token)
+
+        processQueue(null, data.access_token)
+      } catch (err) {
+        // Refresh failed — clear everything and redirect to login
+        clearToken()
+        processQueue(err instanceof Error ? err : new Error('Auth refresh failed'))
+      } finally {
+        isRefreshing = false
+      }
+
+      return Promise.reject(new Error('401 Unauthorized'))
+    }
+
+    // Someone else is refreshing — queue the request
+    return new Promise((resolve, reject) => {
+      failedQueue.push({ resolve, reject, path, options })
+    })
+  }
+
+  return res
 }
 
 // ---- Types ----
@@ -90,8 +168,9 @@ export function useAuth() {
       throw new Error('Login failed')
     }
 
-    const data = (await res.json()) as { access_token: string }
+    const data = (await res.json()) as { access_token: string; refresh_token: string }
     storeToken(data.access_token)
+    storeRefreshToken(data.refresh_token)
 
     // Fetch and cache the user profile
     const userRes = await fetchAuthenticated('/api/auth/me')
@@ -126,7 +205,7 @@ export function useAuth() {
     })
 
     if (!res.ok) {
-      const errText = await res.text()
+      const errText = await res.text().catch(() => '')
       throw new Error(errText || 'Registration failed')
     }
 
