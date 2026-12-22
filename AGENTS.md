@@ -1,4 +1,4 @@
-# Fitness Tracker — Agent Quick Reference
+# PlusOne — Agent Quick Reference
 
 ## Stack
 
@@ -41,7 +41,7 @@ npm run test      # Vitest (jsdom, globals enabled) — setup at tests/vitest.se
 
 ## Auth flow
 
-- Bearer JWT token stored in **sessionStorage** (`fitness-tracker-token`).
+- Bearer JWT token stored in **sessionStorage** (`plusone-token`).
 - Access token lifetime: 30 min; refresh token: 7 days (stored but not yet auto-refreshed).
 - Frontend pages under `(protected)/` gate on sessionStorage presence.
 - Backend `deps.py` provides auth dependency. Routers check it explicitly.

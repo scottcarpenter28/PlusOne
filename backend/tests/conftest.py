@@ -3,7 +3,7 @@
 Requires a running PostgreSQL instance for TEST_DATABASE_URL (default points
 at the Docker Compose postgres service).  Set it explicitly if needed:
 
-    export TEST_DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/fitness_tracker_test
+    export TEST_DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/plusone_test
 """
 
 import os
@@ -16,7 +16,7 @@ from sqlalchemy.orm import sessionmaker
 
 DATABASE_URL = os.getenv(
     'TEST_DATABASE_URL',
-    'postgresql+psycopg2://postgres:postgres@localhost:5432/fitness_tracker_test',
+    'postgresql+psycopg2://postgres:postgres@localhost:5432/plusone_test',
 )
 
 _engine = create_engine(DATABASE_URL)

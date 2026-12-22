@@ -24,7 +24,7 @@ export function ExerciseCard({ id, name, tags, weightHistory }: ExerciseCardProp
   // Read user's weight unit from session (mirrors useUserProfile logic)
   const prefs = useMemo(() => {
     if (typeof window !== 'undefined') {
-      const cachedUser = sessionStorage.getItem('fitness-tracker-user')
+      const cachedUser = sessionStorage.getItem('plusone-user')
       if (cachedUser) {
         try {
           const parsed = JSON.parse(cachedUser)

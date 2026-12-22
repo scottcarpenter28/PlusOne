@@ -8,7 +8,7 @@ from .config import settings
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title='Fitness Tracker API',
+        title='PlusOne API',
         docs_url='/docs',
         redoc_url='/redoc',
     )

@@ -1,6 +1,6 @@
 /**
  * Shared header for protected pages.
- * Renders a top bar with "Fitness Tracker" → dashboard link on the left
+ * Renders a top bar with "PlusOne" → dashboard link on the left
  * and a user-profile dropdown (Profile + Logout) on the right.
  */
 
@@ -61,7 +61,7 @@ export function Header() {
         href="/dashboard"
         className="text-lg font-bold tracking-tight text-primary transition-colors hover:text-fourth"
       >
-        Fitness Tracker
+        PlusOne
       </Link>
 
       {/* Right: user dropdown */}

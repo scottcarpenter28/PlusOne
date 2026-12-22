@@ -1,4 +1,4 @@
-# Fitness Tracker — Complete Multistep Plan
+# PlusOne — Complete Multistep Plan
 
 ## Data Models (Reference)
 
@@ -67,7 +67,7 @@ The frontend will use `NEXT_PUBLIC_API_URL` env variable, set to the appropriate
 - `frontend/package.json`, `frontend/tsconfig.json`, etc. (scaffolded by Next.js)
 - `frontend/app/globals.css` — custom color theme via Tailwind v4 `@theme inline` block
 - `frontend/app/layout.tsx` — dark base layout (`bg-third text-primary`), Geist font, `<main>` wrapper
-- `frontend/app/page.tsx` — "Fitness Tracker" landing page with title, description, and "Get Started" CTA link to `/login`
+- `frontend/app/page.tsx` — "PlusOne" landing page with title, description, and "Get Started" CTA link to `/login`
 
 ### Step 2 — Docker Compose for frontend dev server ✅ COMPLETED
 
@@ -109,7 +109,7 @@ The frontend will use `NEXT_PUBLIC_API_URL` env variable, set to the appropriate
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@postgres:5432/fitness_tracker"
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@postgres:5432/plusone"
     JWT_SECRET_KEY: str = "change-me-in-production"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
@@ -127,7 +127,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 
-app = FastAPI(title="Fitness Tracker API", docs_url="/docs", redoc_url="/redoc")
+app = FastAPI(title="PlusOne API", docs_url="/docs", redoc_url="/redoc")
 # ... CORS middleware configured per spec
 ```
 

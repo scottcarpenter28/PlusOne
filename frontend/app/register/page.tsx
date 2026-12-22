@@ -51,7 +51,7 @@ export default function RegisterPage() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold text-primary">Create an account</h1>
           <p className="text-fourth text-sm">
-            Enter your details below to get started with your fitness tracker.
+            Enter your details below to get started with PlusOne.
           </p>
         </div>
 

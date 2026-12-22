@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Fitness Tracker',
+  title: 'PlusOne',
   description: 'Track your exercise progress over time.',
 }
 

@@ -26,7 +26,7 @@ export function useUserProfile(): UserProfilePrefs {
   useEffect(() => {
     // Hydrate from sessionStorage first
     if (typeof window !== 'undefined') {
-      const cachedUser = sessionStorage.getItem('fitness-tracker-user')
+      const cachedUser = sessionStorage.getItem('plusone-user')
       if (cachedUser) {
         try {
           const parsed = JSON.parse(cachedUser) as typeof user

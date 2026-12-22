@@ -40,7 +40,7 @@ export default function LoginPage() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold text-primary">Sign in</h1>
           <p className="text-fourth text-sm">
-            Enter your credentials to access your fitness tracker.
+            Enter your credentials to access PlusOne.
           </p>
         </div>
 
@@ -103,7 +103,7 @@ export default function LoginPage() {
 
 /** Check whether the authenticated user already has a profile saved. */
 async function checkProfileExists(): Promise<boolean> {
-  const token = sessionStorage.getItem('fitness-tracker-token')
+  const token = sessionStorage.getItem('plusone-token')
   if (!token) return false
 
   const res = await fetch('/api/user/profile', {
