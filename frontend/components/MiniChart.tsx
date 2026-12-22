@@ -38,9 +38,6 @@ export function MiniChart({
   const prefs = useUserProfile()
   const isCardio = isCardioExercise(tags)
 
-  // Get the original weight unit for proper conversion (use first record).
-  const dataUnit: 'LB' | 'KG' = (data[0]?.weight_unit as 'LB' | 'KG') ?? 'LB'
-
   // Sort ascending by date (chronological left-to-right), convert to user's preferred unit.
   const chartData = useMemo(() => {
     if (!data?.length) return []
@@ -51,9 +48,9 @@ export function MiniChart({
         date: d.date,
         weight: isCardio
           ? d.weight!
-          : convertWeight(d.weight!, dataUnit, prefs.weight_unit),
+          : convertWeight(d.weight!, (d.weight_unit as 'LB' | 'KG') ?? 'LB', prefs.weight_unit),
       }))
-  }, [data, isCardio, dataUnit, prefs.weight_unit])
+  }, [data, isCardio, prefs.weight_unit])
 
   if (!data?.length) {
     return (
