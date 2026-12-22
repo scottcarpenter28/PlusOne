@@ -1,7 +1,7 @@
 """Pydantic schemas for Exercise."""
 
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
