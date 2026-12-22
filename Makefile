@@ -50,3 +50,19 @@ format.backend:
 	black backend/ && ruff format backend/
 
 check-all: lint format
+
+# ── Testing ────────────────────────────────────────────────────────
+
+.PHONY: test test-frontend test-backend test-all
+
+test: test-all
+
+test-frontend:
+	docker compose -f docker-compose.test.yml up --abort-on-container-exit frontend-test && \
+	docker compose -f docker-compose.test.yml down
+
+test-backend:
+	docker compose -f docker-compose.test.yml up --abort-on-container-exit backend-test postgres-test && \
+	docker compose -f docker-compose.test.yml down
+
+test-all: test-backend test-frontend
