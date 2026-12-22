@@ -2,6 +2,9 @@
 
 A modern fitness-tracking application built with Next.js and FastAPI, featuring exercise management, user profiles, and JWT-based authentication.
 
+>Info:
+>Created with Opencode, Ollama, and Qwen3.6
+
 ## Stack
 
 | Layer | Tech |
