@@ -1,6 +1,7 @@
 """Pydantic schemas for ExerciseRecord."""
 
 from datetime import datetime
+from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -46,3 +47,13 @@ class PaginatedRecords(BaseModel):
     items: list[RecordRead]
     total: int
     links: dict | None = None  # filled in the endpoint layer
+
+
+class RecordUpdate(BaseModel):
+    """Request payload for updating an exercise record."""
+
+    weight_unit_used: Optional[WeightUnit] = None
+    distance_unit_used: Optional[DistanceUnit] = None
+    sets: Optional[list[SetInput]] = None
+
+    model_config = ConfigDict(extra='forbid')

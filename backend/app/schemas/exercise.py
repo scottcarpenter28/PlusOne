@@ -32,6 +32,14 @@ class ExerciseRead(BaseModel):
     created_at: datetime
 
 
+class ExerciseUpdate(BaseModel):
+    """Request payload for updating an exercise."""
+
+    tags: Optional[list[str]] = None
+
+    model_config = ConfigDict(extra='forbid')
+
+
 class ExerciseListItem(BaseModel):
     """Exercise with a small recent-records summary for dashboard cards."""
 

@@ -72,13 +72,16 @@ def get_exercises_for_user(
     *,
     offset: int = 0,
     limit: int = 100,
+    include_deleted: bool = True,
 ) -> list:
     """Return exercises for a user, ordered by created_at descending."""
     from app.models.exercise import Exercise
 
+    query = session.query(Exercise).filter(Exercise.user_id == user_id)
+    if not include_deleted:
+        query = query.filter(Exercise.deleted == False)  # noqa: E712
     return (
-        session.query(Exercise)
-        .filter(Exercise.user_id == user_id)
+        query
         .order_by(Exercise.created_at.desc())
         .offset(offset)
         .limit(limit)
