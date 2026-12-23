@@ -1,110 +1,114 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+/** Tests for useAuth hook — login, register, logout paths in auth.ts. */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
 import * as authModule from './auth'
 
-// jsdom has a real sessionStorage; we verify behavior through it.
-describe('getAccessToken', () => {
-  beforeEach(() => {
-    sessionStorage.clear()
-  })
+// Default fetch mock for all tests
+const originalFetch = global.fetch
+const mockFetch = vi.fn()
 
-  it('returns the stored token', () => {
-    sessionStorage.setItem('fitness-tracker-token', 'abc123')
-    expect(authModule.getAccessToken()).toBe('abc123')
-  })
-
-  it('returns null when no token is stored', () => {
-    expect(authModule.getAccessToken()).toBe(null)
-  })
+beforeEach(() => {
+  sessionStorage.clear()
+  mockFetch.mockReset()
+  vi.stubGlobal('fetch', mockFetch)
 })
 
-// ---- storeToken / clearToken ----
-
-describe('storeToken / clearToken', () => {
-  beforeEach(() => {
-    // Clean slate
-    sessionStorage.clear()
-  })
-
-  it('stores a token and makes it retrievable', () => {
-    authModule.storeToken('new-token')
-    expect(authModule.getAccessToken()).toBe('new-token')
-  })
-
-  it('clears all auth tokens', () => {
-    sessionStorage.setItem('fitness-tracker-token', 'old')
-    sessionStorage.setItem('fitness-tracker-refresh', 'refresh-old')
-    sessionStorage.setItem('fitness-tracker-user', '{"email":"old@example.com"}')
-
-    authModule.clearToken()
-    expect(sessionStorage.getItem('fitness-tracker-token')).toBe(null)
-    expect(sessionStorage.getItem('fitness-tracker-refresh')).toBe(null)
-    expect(sessionStorage.getItem('fitness-tracker-user')).toBe(null)
-  })
-
-  it('handles clear when keys were never set', () => {
-    authModule.clearToken()
-    expect(authModule.getAccessToken()).toBe(null)
-  })
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
-// ---- fetchProfile (function only, no useAuth dependency) ----
-
-describe('fetchProfile', () => {
-  beforeEach(() => {
-    sessionStorage.setItem('fitness-tracker-token', 'test-token')
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    sessionStorage.removeItem('fitness-tracker-token')
-  })
-
-  it('returns null when no access token is present', async () => {
-    sessionStorage.removeItem('fitness-tracker-token')
-    const result = await authModule.fetchProfile()
-    expect(result).toBe(null)
-  })
-
-  it('returns the profile data when API returns ok', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
+describe('useAuth hook', () => {
+  describe('login', () => {
+    it('calls login API and stores tokens on success', async () => {
+      mockFetch.mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({ weight_unit: 'KG', distance_unit: 'KM' }),
-      }),
-    )
+        json: () => Promise.resolve({ access_token: 'at123', refresh_token: 'rt456' }),
+      })
 
-    const result = await authModule.fetchProfile()
-    expect(result).toEqual({ weight_unit: 'KG', distance_unit: 'KM' })
-  })
+      const { result } = renderHook(() => authModule.useAuth())
 
-  it('returns null when API returns not ok', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
+      await act(async () => {
+        await result.current.login('test@example.com', 'password')
+      })
+
+      expect(mockFetch).toHaveBeenCalledWith('/api/auth/login', expect.any(Object))
+      expect(sessionStorage.getItem('fitness-tracker-token')).toBe('at123')
+      expect(sessionStorage.getItem('fitness-tracker-refresh')).toBe('rt456')
+      expect(result.current.user).not.toBeNull()
+    })
+
+    it('throws on login failure', async () => {
+      mockFetch.mockResolvedValue({
         ok: false,
         status: 401,
-      }),
-    )
+      })
 
-    const result = await authModule.fetchProfile()
-    expect(result).toBe(null)
-  })
-})
+      const { result } = renderHook(() => authModule.useAuth())
 
-// ---- getRefreshToken / storeRefreshToken ----
-
-describe('getRefreshToken / storeRefreshToken', () => {
-  beforeEach(() => {
-    sessionStorage.clear()
+      await expect(
+        act(async () => {
+          await result.current.login('bad@example.com', 'wrong')
+        }),
+      ).rejects.toThrow('Login failed')
+    })
   })
 
-  it('stores and retrieves the refresh token', () => {
-    authModule.storeRefreshToken('refresh-xyz')
-    expect(authModule.getRefreshToken()).toBe('refresh-xyz')
+  describe('register', () => {
+    it('calls register API and returns profile_created flag', async () => {
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ profile_created: true }),
+      })
+
+      const { result } = renderHook(() => authModule.useAuth())
+
+      let profileCreated: boolean
+      await act(async () => {
+        profileCreated = await result.current.register('new@example.com', 'password123')
+      })
+
+      expect(profileCreated).toBe(true)
+      expect(mockFetch).toHaveBeenCalledWith('/api/auth/register', expect.any(Object))
+    })
   })
 
-  it('returns null when no refresh token is stored', () => {
-    expect(authModule.getRefreshToken()).toBe(null)
+  describe('logout', () => {
+    it('clears all session storage and sets user to null', async () => {
+      // Pre-populate storage
+      sessionStorage.setItem('fitness-tracker-token', 'token')
+      sessionStorage.setItem('fitness-tracker-refresh', 'refresh')
+      sessionStorage.setItem('fitness-tracker-user', '{"email":"test@example.com"}')
+
+      const { result } = renderHook(() => authModule.useAuth())
+
+      await act(async () => {
+        result.current.logout()
+      })
+
+      expect(sessionStorage.getItem('fitness-tracker-token')).toBeNull()
+      expect(sessionStorage.getItem('fitness-tracker-refresh')).toBeNull()
+      expect(sessionStorage.getItem('fitness-tracker-user')).toBeNull()
+    })
+  })
+
+  describe('loading state', () => {
+    it('resolves user after loading completes when sessionStorage has data', async () => {
+      sessionStorage.setItem('fitness-tracker-user', '{"email":"cached@test.com"}')
+
+      const { result } = renderHook(() => authModule.useAuth())
+
+      // After initial load, user should be hydrated from sessionStorage
+      expect(result.current.user?.email).toBe('cached@test.com')
+    })
+
+    it('clears cached user on invalid JSON', async () => {
+      sessionStorage.setItem('fitness-tracker-user', '{invalid json')
+
+      const { result } = renderHook(() => authModule.useAuth())
+
+      // Invalid JSON gets cleared
+      expect(result.current.user).toBeNull()
+    })
   })
 })

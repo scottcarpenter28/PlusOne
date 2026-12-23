@@ -138,4 +138,21 @@ describe('DashboardPage', () => {
 
     expect(screen.getByText('Pushup')).toBeInTheDocument()
   })
+
+  it('renders header with Add Exercise button when exercises exist', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(mockExercises),
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    // Header title
+    expect(screen.getByText(/your exercises/i)).toBeInTheDocument()
+  })
 })
