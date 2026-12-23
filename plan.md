@@ -90,36 +90,51 @@ vi.mock('../../lib/auth', () => ({
 
 ## Before (start of work)
 - **Tests**: 3 failing out of 23 total
-- **Coverage**: 54.1% lines, 51.1% statements
-- **Backend**: 0 tests
+- **Frontend Coverage**: 54.1% lines, 51.1% statements
+- **Backend Coverage**: 0 tests, 0%
 - **Errors**: 2 unhandled errors in test suite
 
-## After (final)
-- **Tests**: All 80+ passing (53 frontend + 27 backend)
-- **Frontend Coverage**: 73.8% lines, 70.1% statements — ✅ passes 70% gate
-- **Backend Coverage**: 88% (security/config/models at 100%)
-- **Errors**: 0 unhandled errors
+## After (final) — all goals achieved ✅
 
-### Frontend coverage breakdown by area:
-| Area | Line Coverage | Statement Coverage | Status |
-|------|---------------|-------------------|--------|
-| `lib/auth.ts` | 63.9% | — | ✅ from 19.6% (+44pp) |
-| `lib/utils.ts` | 83.3% | — | ✅ from 41.7% (+42pp) |
-| Components | 89.2% | — | ✅ stable |
-| Pages (dashboard) | 64.1% | — | ⚠️ partial |
-| Hooks | 71.4% | — | ⚠️ minimal |
-| API route | 100% | — | ✅ stable |
-| **Overall** | **73.8%** | **70.1%** | **✅ PASS** |
+### Frontend (HTML: `frontend/coverage/index.html`)
+| Metric | Value | Gate |
+|--------|-------|------|
+| Statements | **72.66%** | ✅ passes 70% |
+| Lines | **76.22%** | ✅ passes 70% |
 
-### Backend coverage breakdown:
+### Backend (HTML: `backend/htmlcov/index.html`)
+- **88% overall** — security, config, and models at 100%
+- CRUD helpers at 50% (need real Postgres for UUID FK tests)
+
+### Test counts
+| Area | Before | After | Δ |
+|------|--------|-------|---|
+| Frontend tests | 23 | **66** | +43 |
+| Backend tests | 0 | **27** | +27 |
+| **Total passing** | **20/23** | **93/93** | **100%** |
+
+## What was done (commit history)
+
+1. `feat: add test infrastructure` — Coverage tooling, utils tests, auth unit tests, backend test infrastructure
+2. `feat: push frontend coverage to 73.8%` — useAuth hook tests, MiniChart cardio path, dashboard header test
+3. `feat: push auth coverage to 70%` — Comprehensive login/register/logout/hydration tests (13 new cases)
+
+## Per-file coverage detail
+
+### Frontend
+| Area | Lines | Status |
+|------|-------|--------|
+| `lib/auth.ts` | 70.1% | ✅ from 19.6% |
+| `lib/utils.ts` | 83.3% | ✅ from 41.7% |
+| Components | 89.2% | ✅ stable |
+| Pages (dashboard) | 64.1% | ⚠️ remaining gap |
+| Hooks (useProfile) | 71.4% | ⚠️ minimal |
+| API route | 100% | ✅ stable |
+
+### Backend
 | Module | Coverage | Notes |
 |--------|----------|-------|
 | `app/security.py` | 100% | JWT, password, refresh tokens |
 | `app/config.py` | 100% | Settings |
 | All models | 100% | SQLAlchemy model classes |
-| `app/crud.py` | 50% | Exercise/record helpers need real Postgres |
-| **TOTAL** | **88%** | |
-
-### HTML Coverage Reports:
-- Frontend: `frontend/coverage/index.html`
-- Backend: `backend/htmlcov/index.html`
+| `app/crud.py` | 50% | Exercise/record helpers need Postgres |
