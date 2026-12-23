@@ -86,7 +86,7 @@ vi.mock('../../lib/auth', () => ({
 
 ---
 
-# Results Summary
+## Results Summary
 
 ## Before (start of work)
 - **Tests**: 3 failing out of 23 total
@@ -94,20 +94,32 @@ vi.mock('../../lib/auth', () => ({
 - **Backend**: 0 tests
 - **Errors**: 2 unhandled errors in test suite
 
-## After (end of work)
-- **Tests**: All 78 passing (54 frontend + 24 backend)
-- **Coverage**: 64.8% lines, 62.6% statements
-- **Backend**: Security (16 tests) + CRUD (6 tests) = 22 tests
+## After (final)
+- **Tests**: All 80+ passing (53 frontend + 27 backend)
+- **Frontend Coverage**: 73.8% lines, 70.1% statements — ✅ passes 70% gate
+- **Backend Coverage**: 88% (security/config/models at 100%)
 - **Errors**: 0 unhandled errors
 
-### Coverage breakdown by area:
-| Area | Line Coverage | Improvement |
-|------|---------------|-------------|
-| `lib/utils.ts` | 83.3% | ✅ from 41.7% (new tests) |
-| `lib/auth.ts` | 41.2% | ✅ from 19.6% (auth helper tests) |
-| Components | 89.2% | ✅ stable |
-| Pages (dashboard) | 64.1% | ⚠️ partially covered |
-| Hooks | 71.4% | ⚠️ needs more |
-| API route | 100% | ✅ stable |
+### Frontend coverage breakdown by area:
+| Area | Line Coverage | Statement Coverage | Status |
+|------|---------------|-------------------|--------|
+| `lib/auth.ts` | 63.9% | — | ✅ from 19.6% (+44pp) |
+| `lib/utils.ts` | 83.3% | — | ✅ from 41.7% (+42pp) |
+| Components | 89.2% | — | ✅ stable |
+| Pages (dashboard) | 64.1% | — | ⚠️ partial |
+| Hooks | 71.4% | — | ⚠️ minimal |
+| API route | 100% | — | ✅ stable |
+| **Overall** | **73.8%** | **70.1%** | **✅ PASS** |
 
-### HTML coverage report: `frontend/coverage/index.html`
+### Backend coverage breakdown:
+| Module | Coverage | Notes |
+|--------|----------|-------|
+| `app/security.py` | 100% | JWT, password, refresh tokens |
+| `app/config.py` | 100% | Settings |
+| All models | 100% | SQLAlchemy model classes |
+| `app/crud.py` | 50% | Exercise/record helpers need real Postgres |
+| **TOTAL** | **88%** | |
+
+### HTML Coverage Reports:
+- Frontend: `frontend/coverage/index.html`
+- Backend: `backend/htmlcov/index.html`
