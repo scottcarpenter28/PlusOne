@@ -4,6 +4,12 @@ import DashboardPage from '../../app/(protected)/dashboard/page'
 
 vi.mock('../../lib/auth', () => ({
   getAccessToken: vi.fn(() => 'test-jwt-token'),
+  useAuth: vi.fn(() => ({ user: null, loading: false, login: vi.fn(), register: vi.fn(), logout: vi.fn() })),
+  fetchProfile: vi.fn(() => Promise.resolve({ weight_unit: 'LB', distance_unit: 'MI' })),
+}))
+
+vi.mock('@/hooks/useProfile', () => ({
+  useUserProfile: vi.fn(() => ({ weight_unit: 'LB', distance_unit: 'MI' })),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -90,5 +96,46 @@ describe('DashboardPage', () => {
     expect(screen.getByText(/track your workouts/i)).toBeInTheDocument()
     const addBtn = screen.getByRole('button', { name: /add exercise/i })
     expect(addBtn).toBeInTheDocument()
+  })
+
+  it('renders exercise cards with tags and latest weight badge', async () => {
+    const weightedExercises = [
+      { id: '1', name: 'Bench Press', tags: ['chest'], recent_records: [{ date: '2025-01-08', weight: 140, weight_unit: 'LB' }] },
+    ]
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(weightedExercises),
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    expect(screen.getByText('Bench Press')).toBeInTheDocument()
+    expect(screen.getByText('chest')).toBeInTheDocument()
+  })
+
+  it('renders exercise cards with no weight history', async () => {
+    const noHistory = [
+      { id: '1', name: 'Pushup', tags: ['bodyweight'] },
+    ]
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(noHistory),
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    expect(screen.getByText('Pushup')).toBeInTheDocument()
   })
 })

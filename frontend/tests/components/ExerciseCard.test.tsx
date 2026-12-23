@@ -57,6 +57,6 @@ describe('ExerciseCard', () => {
       { date: '2025-01-08', weight: 140 },
     ]
     render(<ExerciseCard {...base} weightHistory={weightHistory} />)
-    expect(screen.getByText('140')).toBeInTheDocument()
+    expect(screen.getByText(/140\s*l?b?s/i)).toBeInTheDocument()
   })
 })

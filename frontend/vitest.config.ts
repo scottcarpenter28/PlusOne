@@ -8,6 +8,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: 'tests/vitest.setup.ts',
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      linesThreshold: 70,
+    },
   },
   resolve: {
     alias: {
