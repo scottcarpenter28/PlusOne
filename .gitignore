@@ -44,3 +44,7 @@ env/
 # Backend env files (keep .env.example for reference)
 backend/.env*
 !backend/.env.example
+
+# frontend/lib holds app source (types.ts, api-client.ts) — the Python
+# packaging `lib/` boilerplate above would otherwise hide it from git.
+!frontend/lib/
