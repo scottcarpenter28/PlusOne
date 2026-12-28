@@ -62,7 +62,11 @@ test-frontend:
 	docker compose -f docker-compose.test.yml down
 
 test-backend:
-	docker compose -f docker-compose.test.yml up --abort-on-container-exit backend-test postgres-test && \
+	docker compose -f docker-compose.test.yml up --build --abort-on-container-exit backend-test postgres-test && \
 	docker compose -f docker-compose.test.yml down
+
+.PHONY: test-db
+test-db:
+	bash backend/scripts/test_db_setup.sh
 
 test-all: test-backend test-frontend

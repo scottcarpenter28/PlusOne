@@ -8,11 +8,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from tests.db_helpers import PG_TEST_DATABASE_URL
+
 # SQLite in-memory engine — creates a fresh DB per test function
 TEST_DATABASE_URL = "sqlite:///:memory:"
-
-# PostgreSQL test database URL (maps to local docker-compose postgres)
-PG_TEST_DATABASE_URL = 'postgresql+psycopg2://postgres:postgres@localhost:5432/fitness_tracker_test'
 
 
 def unique_email(base: str = "test") -> str:
@@ -124,6 +123,11 @@ def pg_client():
     config.settings.DATABASE_URL = PG_TEST_DATABASE_URL
 
     eng = create_engine(PG_TEST_DATABASE_URL, pool_pre_ping=True)
+    # Provision the schema (idempotent) so both local runs and
+    # docker-compose.test.yml work without a separate setup step.
+    from app.models import Base
+
+    Base.metadata.create_all(eng)
     SessionLocal = sessionmaker(bind=eng, class_=Session)
 
     app = create_app()
