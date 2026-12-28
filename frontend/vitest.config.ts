@@ -11,7 +11,10 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      linesThreshold: 70,
+      // Vitest 5 moved flat keys like `linesThreshold` under `thresholds`.
+      thresholds: {
+        lines: 70,
+      },
     },
   },
   resolve: {
