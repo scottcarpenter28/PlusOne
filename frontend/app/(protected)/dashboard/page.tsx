@@ -1,13 +1,18 @@
 /**
- * Dashboard — exercise list page with cards grid and "Add Exercise" modal trigger.
+ * Dashboard — exercise list page with cards grid, "Add Exercise" modal trigger,
+ * and per-card edit-tags / delete actions. Wrapped in QueryClientProvider so
+ * the edit/delete modals can use React Query mutations.
  */
 
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getAccessToken } from '@/lib/auth'
 import { NewExerciseModal } from '@/components/NewExerciseModal'
+import { EditTagsModal } from '@/components/EditTagsModal'
+import { ConfirmDeleteExerciseModal } from '@/components/ConfirmDeleteExerciseModal'
 import { ExerciseCard } from '@/components/ExerciseCard'
 
 interface RecentRecord {
@@ -25,6 +30,25 @@ interface ExerciseItem {
 }
 
 export default function DashboardPage() {
+  // Lazy initializer creates the QueryClient once per mount (no ref access
+  // during render — react-hooks/refs forbids that).
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { staleTime: 5 * 60 * 1000, retry: 1 },
+        },
+      }),
+  )
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <DashboardContent />
+    </QueryClientProvider>
+  )
+}
+
+function DashboardContent() {
   const router = useRouter()
 
   const [exercises, setExercises] = useState<ExerciseItem[]>([])
@@ -32,30 +56,35 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [creationError, setCreationError] = useState<string | null>(null)
+  const [editingExercise, setEditingExercise] = useState<ExerciseItem | null>(null)
+  const [deletingExercise, setDeletingExercise] = useState<ExerciseItem | null>(null)
 
-  useEffect(() => {
+  // Re-runnable loader — used for the initial fetch and after mutations succeed.
+  const loadExercises = useCallback(() => {
     const token = getAccessToken()
     if (!token) {
       router.push('/login')
       return
     }
 
-    async function loadExercises() {
-      try {
-        const res = await fetch('/api/exercises', {
-          headers: { Authorization: `Bearer ${token}` },
-        })
+    fetch('/api/exercises', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
         if (!res.ok) throw new Error(`Failed to load exercises: ${res.status}`)
         setExercises((await res.json()) as ExerciseItem[])
-      } catch (err) {
+      })
+      .catch((err) => {
         setError(err instanceof Error ? err.message : 'Unknown error')
-      } finally {
+      })
+      .finally(() => {
         setLoading(false)
-      }
-    }
-
-    loadExercises()
+      })
   }, [router])
+
+  useEffect(() => {
+    loadExercises()
+  }, [loadExercises])
 
   function handleAddExercise(name: string, tags: string[]) {
     const token = getAccessToken()
@@ -156,6 +185,8 @@ export default function DashboardPage() {
             name={exercise.name}
             tags={exercise.tags}
             weightHistory={exercise.recent_records}
+            onEditTags={() => setEditingExercise(exercise)}
+            onDelete={() => setDeletingExercise(exercise)}
           />
         ))}
       </div>
@@ -170,6 +201,26 @@ export default function DashboardPage() {
       {/* New Exercise Modal */}
       {modalOpen && (
         <NewExerciseModal onClose={() => setModalOpen(false)} onSubmit={handleAddExercise} />
+      )}
+
+      {/* Edit Tags Modal */}
+      {editingExercise && (
+        <EditTagsModal
+          exerciseId={editingExercise.id}
+          tags={editingExercise.tags ?? []}
+          onClose={() => setEditingExercise(null)}
+          onSuccess={loadExercises}
+        />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingExercise && (
+        <ConfirmDeleteExerciseModal
+          exerciseId={deletingExercise.id}
+          exerciseName={deletingExercise.name}
+          onClose={() => setDeletingExercise(null)}
+          onSuccess={loadExercises}
+        />
       )}
     </div>
   )

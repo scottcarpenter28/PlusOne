@@ -13,8 +13,10 @@ import { Sidebar } from '@/components/Sidebar'
 import { ProgressChart } from '@/components/ProgressChart'
 import { RecordTable } from '@/components/RecordTable'
 import { AddRecordModal } from '@/components/AddRecordModal'
+import { EditRecordModal } from '@/components/EditRecordModal'
+import { ConfirmDeleteRecordModal } from '@/components/ConfirmDeleteRecordModal'
 import { useExercises } from '@/hooks/useExercises'
-import type { Exercise } from '@/lib/types'
+import type { Exercise, RecordRead } from '@/lib/types'
 import { ExerciseProviders } from './providers'
 
 interface PageProps {
@@ -43,6 +45,8 @@ function InnerPage({ exerciseId }: { exerciseId: string }) {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false)
+  const [editingRecord, setEditingRecord] = useState<RecordRead | null>(null)
+  const [deletingRecord, setDeletingRecord] = useState<RecordRead | null>(null)
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden">
@@ -151,7 +155,14 @@ function InnerPage({ exerciseId }: { exerciseId: string }) {
           {exercise && <ProgressChart exerciseId={exercise.id} tags={exercise.tags} />}
 
           {/* Record Table */}
-          {exercise && <RecordTable exerciseId={exercise.id} tags={exercise.tags} />}
+          {exercise && (
+            <RecordTable
+              exerciseId={exercise.id}
+              tags={exercise.tags}
+              onEditRecord={(record) => setEditingRecord(record)}
+              onDeleteRecord={(record) => setDeletingRecord(record)}
+            />
+          )}
 
           {/* Create new exercise CTA if current exercise not found */}
           {!exercise && !isLoading && (
@@ -174,6 +185,25 @@ function InnerPage({ exerciseId }: { exerciseId: string }) {
           exerciseId={exercise.id}
           tags={exercise.tags}
           onClose={() => setModalOpen(false)}
+        />
+      )}
+
+      {/* Edit Record Modal */}
+      {editingRecord && exercise && (
+        <EditRecordModal
+          exerciseId={exercise.id}
+          record={editingRecord}
+          tags={exercise.tags}
+          onClose={() => setEditingRecord(null)}
+        />
+      )}
+
+      {/* Delete Record Confirmation Modal */}
+      {deletingRecord && (
+        <ConfirmDeleteRecordModal
+          exerciseId={deletingRecord.exercise_id}
+          record={deletingRecord}
+          onClose={() => setDeletingRecord(null)}
         />
       )}
     </div>

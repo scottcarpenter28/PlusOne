@@ -1,10 +1,13 @@
 /**
- * React Query hooks for exercise records (fetch + create).
+ * React Query hooks for exercise records (fetch + create + update + delete).
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getRecords as apiGetRecords } from '@/lib/api-client'
 import { createRecord as apiCreateRecord } from '@/lib/api-client'
+import { updateRecord as apiUpdateRecord } from '@/lib/api-client'
+import { deleteRecord as apiDeleteRecord } from '@/lib/api-client'
+import type { RecordUpdateInput } from '@/lib/api-client'
 import type { ChartDatum, RecordRead } from '@/lib/types'
 
 // ---- Fetch records (paginated) ----
@@ -55,6 +58,39 @@ export function useCreateRecord(exerciseId: string) {
       distance_unit_used: 'MI' | 'KM' | null
       sets: Array<{ reps: number; weight: number }>
     }) => apiCreateRecord(exerciseId, data),
+    onSuccess: () => {
+      // Invalidate both chart and table queries for this exercise
+      queryClient.invalidateQueries({ queryKey: ['records', exerciseId] })
+      // Also invalidate the exercises list (record counts change)
+      queryClient.invalidateQueries({ queryKey: ['exercises'] })
+    },
+  })
+}
+
+// ---- Update record mutation ----
+
+export function useUpdateRecord(exerciseId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ recordId, data }: { recordId: string; data: RecordUpdateInput }) =>
+      apiUpdateRecord(exerciseId, recordId, data),
+    onSuccess: () => {
+      // Invalidate both chart and table queries for this exercise
+      queryClient.invalidateQueries({ queryKey: ['records', exerciseId] })
+      // Also invalidate the exercises list (record data feeds card badges)
+      queryClient.invalidateQueries({ queryKey: ['exercises'] })
+    },
+  })
+}
+
+// ---- Delete record mutation ----
+
+export function useDeleteRecord(exerciseId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (recordId: string) => apiDeleteRecord(exerciseId, recordId),
     onSuccess: () => {
       // Invalidate both chart and table queries for this exercise
       queryClient.invalidateQueries({ queryKey: ['records', exerciseId] })
