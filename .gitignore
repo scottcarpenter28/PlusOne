@@ -35,6 +35,12 @@ pip-delete-this-directory.txt
 # py2exe
 *.exe
 
+# Coverage & test artifacts
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+
 # Virtual environments
 venv/
 .venv/
