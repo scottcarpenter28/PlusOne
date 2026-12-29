@@ -98,6 +98,42 @@ describe('DashboardPage', () => {
     expect(addBtn).toBeInTheDocument()
   })
 
+  it('opens the new exercise modal from the empty state', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve([]) }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    fireEvent.click(screen.getByRole('button', { name: /add exercise/i }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: /new exercise/i })).toBeInTheDocument()
+  })
+
+  // Regression guard: commit 8a7c615c moved the modal to the populated-state
+  // branch, which left the empty state broken. Both branches must open it.
+  it('opens the new exercise modal when exercises exist', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(mockExercises),
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    fireEvent.click(screen.getByRole('button', { name: /add exercise/i }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: /new exercise/i })).toBeInTheDocument()
+  })
+
   it('renders exercise cards with tags and latest weight badge', async () => {
     const weightedExercises = [
       { id: '1', name: 'Bench Press', tags: ['chest'], recent_records: [{ date: '2025-01-08', weight: 140, weight_unit: 'LB' }] },
