@@ -41,8 +41,8 @@ npm run test      # Vitest (jsdom, globals enabled) — setup at tests/vitest.se
 
 ## Auth flow
 
-- Bearer JWT token stored in **sessionStorage** (`plusone-token`).
-- Access token lifetime: 30 min; refresh token: 7 days (stored but not yet auto-refreshed).
+- Bearer JWT token stored in **sessionStorage** (`fitness-tracker-token`); refresh token under `fitness-tracker-refresh`, cached user under `fitness-tracker-user`. Use `getAccessToken()` from `lib/auth.ts` — never read the raw key.
+- Access token lifetime: 30 min; refresh token: 7 days (auto-refreshed on 401 by `fetchAuthenticated` in `lib/auth.ts`).
 - Frontend pages under `(protected)/` gate on sessionStorage presence.
 - Backend `deps.py` provides auth dependency. Routers check it explicitly.
 - **Frontend proxies all API calls via `/api/*` route handlers** — e.g. `frontend/app/api/exercises/route.ts`. Do not make browser `fetch()` calls to the backend directly; use Next.js API routes instead.

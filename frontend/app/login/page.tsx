@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAuth } from '@/lib/auth'
+import { useAuth, getAccessToken } from '@/lib/auth'
 
 /**
  * B8 — Login page.
@@ -103,7 +103,7 @@ export default function LoginPage() {
 
 /** Check whether the authenticated user already has a profile saved. */
 async function checkProfileExists(): Promise<boolean> {
-  const token = sessionStorage.getItem('plusone-token')
+  const token = getAccessToken()
   if (!token) return false
 
   const res = await fetch('/api/user/profile', {

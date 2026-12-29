@@ -3,7 +3,7 @@
 import uuid as uuid_pkg
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, String, func
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.orm import relationship
 
@@ -31,5 +31,11 @@ class Exercise(Base):
         server_default=func.now(),
         nullable=False,
     )
+    deleted = Column(
+        Boolean,
+        nullable=False,
+        server_default='false',
+    )
+    updated_at = Column(DateTime(timezone=True), nullable=True)
 
     records = relationship('ExerciseRecord', back_populates='exercise', lazy='dynamic')

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { ExerciseCard } from '../../components/ExerciseCard'
 
 describe('ExerciseCard', () => {
@@ -58,5 +58,22 @@ describe('ExerciseCard', () => {
     ]
     render(<ExerciseCard {...base} weightHistory={weightHistory} />)
     expect(screen.getByText(/140\s*l?b?s/i)).toBeInTheDocument()
+  })
+
+  it('does not render action buttons when no callbacks provided', () => {
+    const { container } = render(<ExerciseCard {...base} />)
+    expect(container.querySelector('button')).toBeNull()
+  })
+
+  it('renders edit and delete action buttons wired to the callbacks', () => {
+    const onEditTags = vi.fn()
+    const onDelete = vi.fn()
+    render(<ExerciseCard {...base} onEditTags={onEditTags} onDelete={onDelete} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /edit tags for bench press/i }))
+    expect(onEditTags).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /delete bench press/i }))
+    expect(onDelete).toHaveBeenCalledTimes(1)
   })
 })

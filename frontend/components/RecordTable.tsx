@@ -1,11 +1,12 @@
 /**
  * RecordTable — paginated display of exercise records with set breakdown.
  * Default page size: 10 records, matching the backend default.
+ * Optional per-row edit/delete action buttons (enabled via callbacks).
  */
 
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 
 import { useExerciseRecords } from '@/hooks/useRecords'
 import type { RecordRead } from '@/lib/types'
@@ -16,11 +17,15 @@ interface RecordTableProps {
   exerciseId: string
   /** Tags of the current exercise (used to detect cardio exercises). */
   tags?: string[]
+  /** Opens the edit modal for a record row. */
+  onEditRecord?: (record: RecordRead) => void
+  /** Opens the delete confirmation for a record row. */
+  onDeleteRecord?: (record: RecordRead) => void
 }
 
 const PAGE_SIZE = 10
 
-export function RecordTable({ exerciseId, tags }: RecordTableProps) {
+export function RecordTable({ exerciseId, tags, onEditRecord, onDeleteRecord }: RecordTableProps) {
   const [page, setPage] = useState(1)
   const limit = PAGE_SIZE
   const offset = (page - 1) * PAGE_SIZE
@@ -37,6 +42,9 @@ export function RecordTable({ exerciseId, tags }: RecordTableProps) {
   // Ensure page stays in valid range
   if (page > totalPages) setPage(totalPages)
 
+  const hasActions = !!onEditRecord || !!onDeleteRecord
+  const gridCols = hasActions ? 'grid-cols-[1fr_1fr_2fr_auto]' : 'grid-cols-3'
+
   return (
     <div className="rounded-xl border border-primary/10 bg-third/60">
       {/* "Displaying in" label — shown when units were converted */}
@@ -49,10 +57,13 @@ export function RecordTable({ exerciseId, tags }: RecordTableProps) {
       )}
 
       {/* Table header */}
-      <div className="grid grid-cols-3 gap-4 border-b border-primary/10 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fourth sm:px-6">
+      <div
+        className={`grid ${gridCols} gap-4 border-b border-primary/10 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fourth sm:px-6`}
+      >
         <span>Date</span>
         <span>Unit</span>
         <span>Sets</span>
+        {hasActions && <span className="text-right">Actions</span>}
       </div>
 
       {/* Table body */}
@@ -85,6 +96,9 @@ export function RecordTable({ exerciseId, tags }: RecordTableProps) {
                 originalWeightUnit={record.weight_unit_used}
                 unitsMatch={unitsMatch}
                 isCardio={isCardio}
+                gridCols={gridCols}
+                onEdit={onEditRecord ? () => onEditRecord(record) : undefined}
+                onDelete={onDeleteRecord ? () => onDeleteRecord(record) : undefined}
               />
             )
           })}
@@ -130,6 +144,12 @@ interface RecordRowProps {
   originalWeightUnit: 'LB' | 'KG'
   unitsMatch: boolean
   isCardio: boolean
+  /** Grid column template shared with the table header. */
+  gridCols: string
+  /** Opens the edit modal for this record. */
+  onEdit?: () => void
+  /** Opens the delete confirmation for this record. */
+  onDelete?: () => void
 }
 
 function RecordRow({
@@ -139,6 +159,9 @@ function RecordRow({
   originalWeightUnit,
   unitsMatch,
   isCardio,
+  gridCols,
+  onEdit,
+  onDelete,
 }: RecordRowProps) {
   const formattedDate = new Date(record.recorded_at).toLocaleDateString('en-US', {
     month: 'short',
@@ -149,7 +172,7 @@ function RecordRow({
   const setsInfo = formatSets(convertedSets, displayUnitSymbol, isCardio)
 
   return (
-    <div className="grid grid-cols-3 gap-4 px-4 py-3 text-sm sm:px-6">
+    <div className={`grid ${gridCols} gap-4 px-4 py-3 text-sm sm:px-6`}>
       <span className="text-primary font-medium">{formattedDate}</span>
       <span className="flex items-center gap-1 text-fourth">
         {unitsMatch ? (
@@ -173,6 +196,44 @@ function RecordRow({
         )}
       </span>
       <span className="text-primary">{setsInfo}</span>
+      {(onEdit || onDelete) && (
+        <span className="flex items-center justify-end gap-1">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={`Edit record (${formattedDate})`}
+              className="rounded-lg p-1 text-fourth transition-colors hover:bg-primary/10 hover:text-primary"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15.232 5.232l-1.414-1.414a2 2 0 00-2.828 0L4 10.757V14h4.243l7.99-7.99a2 2 0 000-2.828zM4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"
+                />
+              </svg>
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label={`Delete record (${formattedDate})`}
+              className="rounded-lg p-1 text-fourth transition-colors hover:bg-red-950/40 hover:text-red-400"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+            </button>
+          )}
+        </span>
+      )}
     </div>
   )
 }

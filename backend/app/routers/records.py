@@ -15,6 +15,7 @@ from ..schemas.record import (
     PaginatedRecords,
     RecordCreate,
     RecordRead,
+    RecordUpdate,
 )
 
 # Cards that signal cardio-related exercises for distance validation
@@ -164,6 +165,104 @@ def list_records(
         total=total,
         links=links,
     )
+
+
+# ------------------------------------------------------------------ #
+#  PATCH                                                              #
+# ------------------------------------------------------------------ #
+
+
+@router.patch('/{record_id}', response_model=RecordRead)
+def update_record_endpoint(
+    exercise_id: UUID,
+    record_id: UUID,
+    body: RecordUpdate,
+    current_user_id: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Update an existing exercise record."""
+
+    # --- find record and verify ownership ---
+    record = db.get(ExerciseRecord, str(record_id))
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail='Record not found',
+        )
+    if str(record.user_id) != current_user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='You do not own this record',
+        )
+
+    # --- verify exercise ownership (belt + suspenders) ---
+    exercise = crud_get_by_id(db, Exercise, str(exercise_id))
+    if not exercise:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail='Exercise not found',
+        )
+    if str(exercise.user_id) != current_user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='You do not own this exercise',
+        )
+
+    # --- partial update on any optional fields ---
+    if body.weight_unit_used is not None or 'weight_unit_used' in body.model_fields_set:
+        record.weight_unit_used = body.weight_unit_used
+    if 'distance_unit_used' in body.model_fields_set:
+        record.distance_unit_used = body.distance_unit_used
+    if body.sets is not None or 'sets' in body.model_fields_set:
+        record.sets = [s.model_dump() for s in body.sets]
+
+    # --- cardio validation: check the RESULTING state ---
+    is_cardio = _find_cardio(exercise)
+    if is_cardio and record.distance_unit_used is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail='Distance unit is required for cardio exercises',
+        )
+    if not is_cardio and record.distance_unit_used is not None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail='Distance unit should not be set for non-cardio exercises',
+        )
+
+    db.commit()
+    db.refresh(record)
+    return _to_read(record)
+
+
+# ------------------------------------------------------------------ #
+#  DELETE                                                             #
+# ------------------------------------------------------------------ #
+
+
+@router.delete('/{record_id}', status_code=status.HTTP_204_NO_CONTENT)
+def delete_record_endpoint(
+    exercise_id: UUID,
+    record_id: UUID,
+    current_user_id: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete an exercise record."""
+
+    # --- find record and verify ownership ---
+    record = db.get(ExerciseRecord, str(record_id))
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail='Record not found',
+        )
+    if str(record.user_id) != current_user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='You do not own this record',
+        )
+
+    db.delete(record)
+    db.commit()
 
 
 # ------------------------------------------------------------------ #

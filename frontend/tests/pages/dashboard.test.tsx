@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import DashboardPage from '../../app/(protected)/dashboard/page'
 
 vi.mock('../../lib/auth', () => ({
@@ -154,5 +154,107 @@ describe('DashboardPage', () => {
 
     // Header title
     expect(screen.getByText(/your exercises/i)).toBeInTheDocument()
+  })
+
+  it('renders edit and delete buttons on exercise cards', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(mockExercises),
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    expect(screen.getByRole('button', { name: /edit tags for bench press/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /delete squat/i })).toBeInTheDocument()
+  })
+
+  it('opens the edit tags modal when a card edit button is clicked', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(mockExercises),
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    fireEvent.click(screen.getByRole('button', { name: /edit tags for bench press/i }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: /edit tags/i })).toBeInTheDocument()
+    // Current tags pre-populated as chips inside the modal
+    expect(within(dialog).getByText('chest')).toBeInTheDocument()
+  })
+
+  it('confirming delete removes the exercise card once the list reloads', async () => {
+    // Stateful stub: DELETE mutates the store, subsequent GETs reflect it.
+    const store = [...mockExercises]
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        const method = init?.method ?? 'GET'
+
+        if (url === '/api/exercises' && method === 'GET') {
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve([...store]),
+          })
+        }
+        if (url.startsWith('/api/exercises/') && url.includes('/records') && method === 'GET') {
+          // Count pre-fetch for the delete modal
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ items: [], total: 1, links: null }),
+          })
+        }
+        if (url.startsWith('/api/exercises/') && method === 'DELETE') {
+          const id = url.split('/api/exercises/')[1]
+          const idx = store.findIndex((e) => e.id === id)
+          if (idx !== -1) store.splice(idx, 1)
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ id, deleted_count: 1 }),
+          })
+        }
+        return Promise.resolve({
+          ok: false,
+          status: 404,
+          text: () => Promise.resolve('not found'),
+          json: () => Promise.reject(new Error('no body')),
+        })
+      }),
+    )
+
+    render(<DashboardPage />)
+    await flushMicrotasks()
+
+    fireEvent.click(screen.getByRole('button', { name: /delete squat/i }))
+
+    // Count pre-fetch resolves → modal shows the dependent-record count
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Deleting 'Squat' will remove 1 workout log/),
+      ).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm delete/i }))
+
+    // Mutation succeeds → onSuccess re-runs the loader → Squat card is gone
+    await waitFor(() => {
+      expect(screen.queryByText('Squat')).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('Bench Press')).toBeInTheDocument()
   })
 })
