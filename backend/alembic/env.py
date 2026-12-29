@@ -22,9 +22,14 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
+def _get_url() -> str:
+    """Resolve the database URL: DATABASE_URL env var wins, ini is the fallback."""
+    return os.environ.get('DATABASE_URL') or config.get_main_option('sqlalchemy.url')
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
-    url = config.get_main_option('sqlalchemy.url')
+    url = _get_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -38,8 +43,14 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    section = config.get_section(config.config_ini_section, {})
+    url = _get_url()
+    if url:
+        # Override the ini URL with the env var so Alembic always targets
+        # the same database as the app (see app/config.py).
+        section['sqlalchemy.url'] = url
     connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
+        section,
         prefix='sqlalchemy.',
         poolclass=pool.NullPool,
     )
