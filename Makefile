@@ -1,4 +1,9 @@
-.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all rebuild-all migrate-up migrate-down migrate-init migrate-autogenerate
+.PHONY: frontend-start frontend-stop backend-start backend-stop start-all stop-all rebuild-all migrate-up migrate-down migrate-init migrate-autogenerate deploy
+
+# ── Production deployment ──────────────────────────────────────────
+
+deploy:
+	./run.sh --pull
 
 frontend-start:
 	docker compose -f frontend/docker-compose.yml up -d
