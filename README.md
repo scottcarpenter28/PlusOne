@@ -55,17 +55,25 @@ Tags produced per release: `1.0.0`, `1.0`, `latest`, `sha-<short-sha>`.
 
 ### Deploy to a server
 
+The repo and the published images are public, so **no GitHub or Docker login
+is needed on the server** — clone and pull over HTTPS:
+
 ```bash
-git clone git@github.com:scottcarpenter28/PlusOne.git
+git clone https://github.com/scottcarpenter28/PlusOne.git
 cd PlusOne
 cp .env.example .env     # fill in POSTGRES_PASSWORD, JWT_SECRET_KEY, FRONTEND_URL
 ./run.sh --pull          # pulls images, runs DB migrations, starts the stack
 ```
 
-`run.sh` is idempotent — re-run it for updates after `git pull`. The stack
-listens on port **3000** (frontend); the backend and Postgres stay on the
-private Docker network, and migrations (`alembic upgrade head`) are applied
-before the app starts. `make deploy` is an alias for `./run.sh --pull`.
+`run.sh` is idempotent — re-run it for updates after `git pull`. Ports are
+configurable in `.env`: **`FRONTEND_PORT`** (default 3000) is the app's
+public port; `BACKEND_PORT` / `POSTGRES_PORT` are published on the server's
+loopback interface only (direct API debugging / psql from the host, not
+network-reachable). Migrations (`alembic upgrade head`) are applied before
+the app starts. `make deploy` is an alias for `./run.sh --pull`.
+
+> ⚠️ `FRONTEND_URL` (used for CORS) must include the same port as
+> `FRONTEND_PORT`, e.g. `FRONTEND_URL=http://203.0.113.10:8080`.
 
 ## Architecture
 

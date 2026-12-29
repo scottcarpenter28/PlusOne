@@ -17,6 +17,14 @@ cd "$(dirname "$0")"
 
 COMPOSE="docker compose -f docker-compose.prod.yml"
 
+# Host-side frontend port — same value docker-compose.prod.yml uses for
+# FRONTEND_PORT (default 3000). Shell env wins over .env, matching compose.
+FRONTEND_PORT="${FRONTEND_PORT:-}"
+if [[ -z "$FRONTEND_PORT" && -f .env ]]; then
+  FRONTEND_PORT="$(sed -n 's/^FRONTEND_PORT=//p' .env | head -1 | tr -d " \t\"'" || true)"
+fi
+FRONTEND_PORT="${FRONTEND_PORT:-3000}"
+
 PULL=false
 if [[ "${1:-}" == "--pull" ]]; then
   PULL=true
@@ -49,10 +57,10 @@ $COMPOSE run --rm backend alembic upgrade head
 echo "==> Starting backend and frontend"
 $COMPOSE up -d backend frontend
 
-echo "==> Smoke-checking the frontend"
+echo "==> Smoke-checking the frontend (port ${FRONTEND_PORT})"
 for i in $(seq 1 15); do
-  if curl -fsS http://localhost:3000/ >/dev/null 2>&1; then
-    echo "PlusOne is up: http://localhost:3000"
+  if curl -fsS "http://localhost:${FRONTEND_PORT}/" >/dev/null 2>&1; then
+    echo "PlusOne is up: http://localhost:${FRONTEND_PORT}"
     exit 0
   fi
   sleep 2
