@@ -38,6 +38,35 @@ make migrate-down        # rollback one migration (downgrade-one)
 make migrate-init        # re-run alembic init if schema changes break autogenerate
 ```
 
+## Production Deployment
+
+Images are published to the GitHub Container Registry (GHCR) **only when a
+version tag is pushed** — no per-merge builds. Packages are public (MIT), so
+servers can pull them without logging in.
+
+### Publish a release
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0   # CI builds + pushes ghcr.io/scottcarpenter28/plusone-{backend,frontend}
+```
+
+Tags produced per release: `1.0.0`, `1.0`, `latest`, `sha-<short-sha>`.
+
+### Deploy to a server
+
+```bash
+git clone git@github.com:scottcarpenter28/PlusOne.git
+cd PlusOne
+cp .env.example .env     # fill in POSTGRES_PASSWORD, JWT_SECRET_KEY, FRONTEND_URL
+./run.sh --pull          # pulls images, runs DB migrations, starts the stack
+```
+
+`run.sh` is idempotent — re-run it for updates after `git pull`. The stack
+listens on port **3000** (frontend); the backend and Postgres stay on the
+private Docker network, and migrations (`alembic upgrade head`) are applied
+before the app starts. `make deploy` is an alias for `./run.sh --pull`.
+
 ## Architecture
 
 - **Frontend entry**: `frontend/app/page.tsx` → routes via App Router (`app/` directory).

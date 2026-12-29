@@ -1,0 +1,61 @@
+# Production compose stack — pulls published images from GHCR.
+#
+# Secrets come from the root .env (copy .env.example and fill it in);
+# compose fails fast with a clear message if any are missing.
+#
+# Usage:  ./run.sh [--pull]
+#
+# Note: the `build:` sections are a fallback so the stack can also be
+# started from source without pulling (useful for local testing).
+
+name: plusone-prod
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: fitness_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fitness_tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    # Not published: reachable only from the backend on the internal network
+
+  backend:
+    image: ghcr.io/scottcarpenter28/plusone-backend:latest
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@postgres:5432/fitness_tracker
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      FRONTEND_URL: ${FRONTEND_URL:?set FRONTEND_URL in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    # Uncomment to reach the API directly for debugging:
+    # ports:
+    #   - "127.0.0.1:8000:8000"
+
+  frontend:
+    image: ghcr.io/scottcarpenter28/plusone-frontend:latest
+    build: ./frontend
+    environment:
+      # Backend base URL for the /api/* proxy route handlers
+      BACKEND_URL: http://backend:8000
+      # Proxy target for API route rewrites (read at server startup)
+      NEXT_PUBLIC_API_URL: http://backend:8000/api
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
