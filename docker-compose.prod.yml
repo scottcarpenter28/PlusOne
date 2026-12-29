@@ -25,7 +25,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
-    # Not published: reachable only from the backend on the internal network
+    # Published on the server's loopback interface only (psql / pgAdmin /
+    # backups from the host) — not reachable from the network.
+    # Change the port with POSTGRES_PORT.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
 
   backend:
     image: ghcr.io/scottcarpenter28/plusone-backend:latest
@@ -38,9 +42,11 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
-    # Uncomment to reach the API directly for debugging:
-    # ports:
-    #   - "127.0.0.1:8000:8000"
+    # Published on the server's loopback interface only (direct API
+    # debugging from the host) — not reachable from the network.
+    # Change the port with BACKEND_PORT.
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
 
   frontend:
     image: ghcr.io/scottcarpenter28/plusone-frontend:latest
@@ -53,8 +59,11 @@ services:
     depends_on:
       backend:
         condition: service_started
+    # Public app port — change with FRONTEND_PORT (default 3000).
+    # Behind a reverse proxy, you may prefer loopback-only instead:
+    #   - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     ports:
-      - "3000:3000"
+      - "${FRONTEND_PORT:-3000}:3000"
     restart: unless-stopped
 
 volumes:
