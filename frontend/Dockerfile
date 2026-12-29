@@ -2,9 +2,12 @@
 # Multi-stage: compile with full devDeps, then ship a slim runtime.
 #
 # We deliberately use `next build` + `next start` (instead of standalone
-# output) because next.config.ts is loaded at server *startup*, so
-# NEXT_PUBLIC_API_URL / BACKEND_URL are read from the container environment
-# at runtime — the image stays portable across environments.
+# output). The /api/* proxy is implemented as App Router route handlers
+# (app/api/[...path]/route.ts and app/api/exercises/route.ts), NOT next.config
+# rewrites: rewrites are frozen into .next/routes-manifest.json at BUILD time,
+# which baked in the backend URL and ignored the container environment. Route
+# handler module code runs at server *startup*, so BACKEND_URL is read from the
+# container environment then — the image stays portable across environments.
 
 # ---- build stage ----
 FROM node:22-alpine AS builder
@@ -29,7 +32,7 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev
 
-# Build artifacts + runtime config (rewrites/proxy read env at startup)
+# Build artifacts + runtime config (API proxy route handlers read BACKEND_URL at startup)
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/next.config.ts ./next.config.ts
